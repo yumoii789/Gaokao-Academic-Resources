@@ -32,6 +32,7 @@ import {
   applyAnswer,
   countToday,
 } from '@/lib/vocab/store';
+import { buildPracticeTutorPrompt, vocabTutorHref } from '@/lib/vocab/tutor-context';
 import type {
   VocabWord,
   Sense,
@@ -446,6 +447,16 @@ export default function LearnPage() {
           <SenseLine key={i} sense={s} word={currentWord} index={i} />
         ))}
         {currentWord.grammar ? <p className='text-xs text-slate-400 mt-1'>搭配 / 语法：{currentWord.grammar}</p> : null}
+        {queue && (
+          <Link
+            href={vocabTutorHref(buildPracticeTutorPrompt(currentWord, queue.mode as LearnMode, chosen, record?.status))}
+            target='_blank'
+            rel='noreferrer'
+            className='inline-flex min-h-[44px] items-center pt-2 text-xs font-medium text-amber-700 hover:text-amber-800'
+          >
+            问 AI 分析这道题 →
+          </Link>
+        )}
       </div>
     );
   }

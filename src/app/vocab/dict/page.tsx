@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useVocabPool } from '@/lib/vocab/seed';
 import { filterWordsByBook, highlightExample, nearWords, vocabBookOptions } from '@/lib/vocab/engine';
 import type { VocabWord, WordForms } from '@/lib/vocab/types';
+import { buildWordTutorPrompt, vocabTutorHref } from '@/lib/vocab/tutor-context';
 
 const DIFF_CLASS: Record<number, string> = {
   1: 'bg-emerald-50 text-emerald-600',
@@ -107,12 +108,20 @@ function WordCard({ w }: { w: VocabWord }) {
         </div>
       )}
 
-      <div className="mt-5">
+      <div className="mt-5 flex flex-wrap gap-3">
         <Link
           href="/vocab/learn"
           className="inline-flex min-h-[44px] items-center rounded-full bg-amber-600 px-5 text-sm font-medium text-white hover:bg-amber-700 transition-colors"
         >
           去练习这个词 →
+        </Link>
+        <Link
+          href={vocabTutorHref(buildWordTutorPrompt(w))}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex min-h-[44px] items-center rounded-full border border-amber-200 bg-white px-5 text-sm font-medium text-amber-700 hover:bg-amber-50 transition-colors"
+        >
+          问 AI 讲这个词
         </Link>
       </div>
     </article>

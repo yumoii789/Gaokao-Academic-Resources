@@ -34,7 +34,7 @@ export default function QuizCard(props: QuizCardProps) {
   const [showAnalysis, setShowAnalysis] = useState(false);
 
   useEffect(() => {
-    if (chosen !== null) setShowAnalysis(true);
+    setShowAnalysis(chosen !== null);
   }, [chosen]);
 
   // 键盘作答；输入控件聚焦时跳过，避免拼写模式的回车提交被拦截
@@ -156,7 +156,7 @@ export default function QuizCard(props: QuizCardProps) {
         )}
       </div>
 
-      {showAnalysis || answered ? (
+      {showAnalysis ? (
         <div className="rounded-2xl border border-amber-100 bg-white/70 p-4 mb-6">
           <div className="flex items-center justify-between mb-2">
             <h3 className="text-xs font-bold text-amber-700 tracking-widest">解析</h3>

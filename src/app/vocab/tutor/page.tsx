@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { VOCAB_TUTOR_SYSTEM_PROMPT, streamVocabTutor, type VocabChatMessage } from '@/lib/vocab-ai';
+import { TUTOR_PROMPT_MAX_CHARS } from '@/lib/vocab/tutor-context';
 
 const EXAMPLES = [
   'explain 这个词：abandon',
@@ -26,6 +27,20 @@ export default function VocabTutorPage() {
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
 
   const lastMsg = chat.length > 0 ? chat[chat.length - 1] : undefined;
+
+  useEffect(() => {
+    const query = new URLSearchParams(window.location.search).get('q')?.trim();
+    if (!query) return;
+    setInput(query.slice(0, TUTOR_PROMPT_MAX_CHARS));
+    const frame = window.requestAnimationFrame(() => {
+      const textarea = inputRef.current;
+      if (!textarea) return;
+      textarea.style.height = 'auto';
+      textarea.style.height = Math.min(textarea.scrollHeight, 160) + 'px';
+      textarea.focus();
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
