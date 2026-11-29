@@ -4,7 +4,8 @@
 // 闪卡入口留在本页（视图开关），其余入口为路由链接。
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { GRAMMAR_ITEMS, useVocabPool } from '@/lib/vocab/seed';
+import { useVocabPool } from '@/lib/vocab/seed';
+import { useGrammarItems } from '@/lib/vocab/grammar';
 import { buildPools, wordQids } from '@/lib/vocab/engine';
 import { clearQueue, countToday, emptyStore, loadQuizStore, saveQuizStore } from '@/lib/vocab/store';
 import type { QuizSettings, QuizStore } from '@/lib/vocab/types';
@@ -24,6 +25,7 @@ const ENTRIES: { href: string; emoji: string; title: string; desc: string }[] = 
 
 export default function Hub({ onOpenFlashcards }: HubProps) {
   const { words } = useVocabPool();
+  const { items: grammarItems } = useGrammarItems();
   const [store, setStore] = useState<QuizStore>(emptyStore);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -37,18 +39,18 @@ export default function Hub({ onOpenFlashcards }: HubProps) {
       ...wordQids('en2zh', words),
       ...wordQids('zh2en', words),
       ...wordQids('spell', words),
-      ...GRAMMAR_ITEMS.map((g) => g.id),
+      ...grammarItems.map((g) => g.id),
     ];
     const pools = buildPools(candidates, store.records);
     return {
       words: words.length,
-      grammar: GRAMMAR_ITEMS.length,
+      grammar: grammarItems.length,
       correct: pools.correct.length,
       wrong: pools.wrong.length,
       unseen: pools.unseen.length,
       today: countToday(store.records),
     };
-  }, [store, words]);
+  }, [store, words, grammarItems]);
 
   const onChangeSettings = useCallback((settings: QuizSettings) => {
     setStore((prev) => {

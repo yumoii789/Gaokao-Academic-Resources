@@ -8,7 +8,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import QuizCard from '@/components/vocab/QuizCard';
 import QuizSettingsDrawer from '@/components/vocab/QuizSettings';
-import { GRAMMAR_ITEMS } from '@/lib/vocab/seed';
+import { useGrammarItems } from '@/lib/vocab/grammar';
 import { buildQueue, buildPools } from '@/lib/vocab/engine';
 import {
   emptyStore,
@@ -23,7 +23,6 @@ import {
 import type { GrammarItem, QuizQueue, QuizRecord, QuizSettings, QuizStore } from '@/lib/vocab/types';
 
 const QUEUE_SIZE = 10;
-const ITEM_BY_ID = new Map(GRAMMAR_ITEMS.map((g) => [g.id, g]));
 const DIFF_LABEL: Record<number, string> = { 1: '基础', 2: '进阶', 3: '冲刺' };
 const DIFF_CLASS: Record<number, string> = {
   1: 'bg-emerald-50 text-emerald-600 border-emerald-200',
@@ -47,6 +46,8 @@ function SentenceBlank({ sentence }: { sentence: string }) {
 }
 
 export default function GrammarPage() {
+  const { items: grammarItems, ready } = useGrammarItems();
+  const ITEM_BY_ID = useMemo(() => new Map(grammarItems.map((g) => [g.id, g])), [grammarItems]);
   const [store, setStore] = useState<QuizStore>(emptyStore);
   const [queue, setQueue] = useState<QuizQueue | null>(null);
   const [view, setView] = useState<'practice' | 'done'>('practice');
@@ -57,7 +58,7 @@ export default function GrammarPage() {
   function startPractice(source: QuizStore) {
     const built = buildQueue({
       mode: 'grammar',
-      candidateIds: GRAMMAR_ITEMS.map((g) => g.id),
+      candidateIds: grammarItems.map((g) => g.id),
       records: source.records,
       ratio: source.settings.ratio,
       size: QUEUE_SIZE,
@@ -81,6 +82,7 @@ export default function GrammarPage() {
 
   // 挂载：恢复题库；仅续答 grammar 队列（其余模式队列留给 /vocab/learn），否则自动组卷
   useEffect(() => {
+    if (!ready) return;
     const loaded = loadQuizStore();
     setStore(loaded);
     const saved = loadQueue();
@@ -98,7 +100,7 @@ export default function GrammarPage() {
     } else {
       startPractice(loaded);
     }
-  }, []);
+  }, [ready, ITEM_BY_ID]);
 
   const item: GrammarItem | null = useMemo(() => {
     if (!queue) return null;
@@ -119,11 +121,11 @@ export default function GrammarPage() {
 
   const poolCounts = useMemo(() => {
     const pools = buildPools(
-      GRAMMAR_ITEMS.map((g) => g.id),
+      grammarItems.map((g) => g.id),
       store.records,
     );
     return { correct: pools.correct.length, wrong: pools.wrong.length, unseen: pools.unseen.length };
-  }, [store.records]);
+  }, [store.records, grammarItems]);
 
   const isLast = queue ? queue.pos >= queue.items.length - 1 : false;
 
@@ -247,7 +249,7 @@ export default function GrammarPage() {
     );
   }
 
-  if (GRAMMAR_ITEMS.length === 0) {
+  if (grammarItems.length === 0) {
     return (
       <main className='min-h-screen bg-gradient-to-b from-amber-50 via-white to-white'>
         <div className='max-w-2xl mx-auto px-4 py-16 text-center'>

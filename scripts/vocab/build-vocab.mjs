@@ -331,6 +331,7 @@ for (const bookId of bookIds) {
 
 // ---------- 写出 ----------
 console.log('[4/6] writing output to ' + OUT + (MIRROR ? ' (mirror: ' + MIRROR + ')' : ''));
+const grammarSource = fs.existsSync(outPath(OUT, 'grammar.gk.json')) ? fs.readFileSync(outPath(OUT, 'grammar.gk.json')) : null;
 fs.rmSync(outPath(OUT), { recursive: true, force: true });
 fs.mkdirSync(outPath(OUT), { recursive: true });
 function writeJson(rel, obj) {
@@ -382,6 +383,10 @@ const manifest = {
   books: booksManifest,
 };
 writeJson('books.json', manifest);
+if (grammarSource) {
+  fs.writeFileSync(outPath(OUT, 'grammar.gk.json'), grammarSource);
+  if (MIRROR) fs.writeFileSync(outPath(MIRROR, 'grammar.gk.json'), grammarSource);
+}
 fs.copyFileSync(path.join(DICT, 'LICENSE'), outPath(OUT, 'LICENSE'));
 const NOTICE = [
   '# NOTICE — vocab data modifications', '',
