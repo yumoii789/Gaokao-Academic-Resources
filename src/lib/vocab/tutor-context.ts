@@ -1,4 +1,4 @@
-import type { LearnMode, VocabWord } from './types';
+import type { GrammarItem, LearnMode, VocabWord } from './types';
 
 export const TUTOR_PROMPT_MAX_CHARS = 1800;
 
@@ -46,6 +46,24 @@ export function buildPracticeTutorPrompt(
   ], status === 'wrong'
     ? '请分析我答错的原因，用简短步骤讲解，并给一个易混点提醒。'
     : '请针对这道题补充核心用法和一个易混点提醒。');
+}
+
+export function buildGrammarTutorPrompt(
+  item: GrammarItem,
+  chosen: string | null,
+  status?: 'correct' | 'wrong',
+): string {
+  const letters = ['A', 'B', 'C', 'D'];
+  return prompt([
+    '语法题：' + item.sentence,
+    '考点：' + item.tags.join('、'),
+    '选项：' + item.options.map((option, index) => letters[index] + '. ' + option).join('；'),
+    '正确答案：' + letters[item.answerIndex] + '. ' + item.options[item.answerIndex],
+    chosen !== null ? '我的作答：' + chosen : null,
+    status === 'wrong' ? '结果：答错' : status === 'correct' ? '结果：答对' : null,
+  ], status === 'wrong'
+    ? '请分析我答错的原因，拆解句子结构并解释对应考点。'
+    : '请拆解句子结构，补充对应考点的判断方法。');
 }
 
 export function vocabTutorHref(text: string): string {

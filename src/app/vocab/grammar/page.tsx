@@ -21,6 +21,7 @@ import {
   countToday,
 } from '@/lib/vocab/store';
 import type { GrammarItem, QuizQueue, QuizRecord, QuizSettings, QuizStore } from '@/lib/vocab/types';
+import { buildGrammarTutorPrompt, vocabTutorHref } from '@/lib/vocab/tutor-context';
 
 const QUEUE_SIZE = 10;
 const DIFF_LABEL: Record<number, string> = { 1: '基础', 2: '进阶', 3: '冲刺' };
@@ -245,6 +246,14 @@ export default function GrammarPage() {
           <span className='font-medium text-amber-700'>词汇：</span>
           {item.analysis.wordGloss.map((g) => g.en + ' ' + g.zh).join('；')}
         </p>
+        <Link
+          href={vocabTutorHref(buildGrammarTutorPrompt(item, chosen, record?.status))}
+          target='_blank'
+          rel='noreferrer'
+          className='inline-flex min-h-[44px] items-center pt-2 text-xs font-medium text-amber-700 hover:text-amber-800'
+        >
+          问 AI 分析这道题 →
+        </Link>
       </div>
     );
   }
