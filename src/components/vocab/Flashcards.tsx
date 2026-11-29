@@ -3,8 +3,9 @@
 // 闪卡复习 —— 原 /vocab 页面的完整移植：品牌、交互、进度键
 // （xiaomo-vocab-progress-v1 / xiaomo-vocab-index）完全保留；
 // 由词汇室 Hub 以视图开关挂载，新增 onBack 返回与空数据/空筛选保护。
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useVocabPool } from '@/lib/vocab/seed';
+import { filterWordsByBook, vocabBookOptions } from '@/lib/vocab/engine';
 
 const PROGRESS_KEY = 'xiaomo-vocab-progress-v1';
 const INDEX_KEY = 'xiaomo-vocab-index';
@@ -31,6 +32,14 @@ function wordExample(w: { senses: { exampleEn: string }[] }): string {
   return s && s.exampleEn ? s.exampleEn : '';
 }
 
+function wordProgress(progress: ProgressMap, word: { word: string; legacyWords?: string[] }): WordProgress | undefined {
+  for (const key of [word.word, ...(word.legacyWords ?? [])]) {
+    const saved = progress[key];
+    if (saved) return saved;
+  }
+  return undefined;
+}
+
 function loadProgress(): ProgressMap {
   try {
     return JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{}');
@@ -41,23 +50,32 @@ function loadProgress(): ProgressMap {
 
 export default function Flashcards({ onBack }: { onBack: () => void }) {
   const { words: allWords, ready } = useVocabPool();
-  const words = useMemo(() => allWords.filter((w) => w.translation.trim().length > 0), [allWords]);
-  const unavailableCount = allWords.length - words.length;
+  const [book, setBook] = useState('');
+  const translatedWords = useMemo(() => allWords.filter((w) => w.translation.trim().length > 0), [allWords]);
+  const words = useMemo(() => filterWordsByBook(translatedWords, book), [translatedWords, book]);
+  const bookOptions = useMemo(() => vocabBookOptions(translatedWords), [translatedWords]);
+  const unavailableCount = allWords.length - translatedWords.length;
+  const restoredIndexRef = useRef(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [progress, setProgress] = useState<ProgressMap>({});
   const [hydrated, setHydrated] = useState(false);
   const [filter, setFilter] = useState<DiffFilter>('all');
 
-  // 挂载后从 localStorage 恢复进度与位置（避免 SSR/CSR 不匹配）
+  // 进度挂载即恢复；位置等词库就绪后恢复，避免初始词数不足时覆盖保存值。
   useEffect(() => {
     setProgress(loadProgress());
+  }, []);
+
+  useEffect(() => {
+    if (!ready || restoredIndexRef.current) return;
+    restoredIndexRef.current = true;
     const savedIndex = parseInt(localStorage.getItem(INDEX_KEY) || '0', 10);
     if (!isNaN(savedIndex) && savedIndex >= 0 && savedIndex < words.length) {
       setCurrentIndex(savedIndex);
     }
     setHydrated(true);
-  }, [words.length]);
+  }, [ready, words.length]);
 
   // 位置持久化
   useEffect(() => {
@@ -108,7 +126,7 @@ export default function Flashcards({ onBack }: { onBack: () => void }) {
         level: lv,
         label: DIFF_LABEL[lv] || 'L' + lv,
         total: ws.length,
-        known: ws.filter((w) => progress[w.word]?.known).length,
+        known: ws.filter((w) => wordProgress(progress, w)?.known).length,
       };
     });
   }, [words, progress]);
@@ -116,9 +134,9 @@ export default function Flashcards({ onBack }: { onBack: () => void }) {
   // 防越界：数据或筛选变化后索引可能超出范围
   const safeIndex = Math.min(currentIndex, Math.max(0, filtered.length - 1));
   const currentWord = filtered[safeIndex];
-  const knownInFilter = filtered.filter((w) => progress[w.word]?.known).length;
+  const knownInFilter = filtered.filter((w) => wordProgress(progress, w)?.known).length;
   const percent = filtered.length ? Math.round((knownInFilter / filtered.length) * 100) : 0;
-  const isKnown = currentWord ? progress[currentWord.word]?.known : undefined;
+  const isKnown = currentWord ? wordProgress(progress, currentWord)?.known : undefined;
 
   return (
     <div className='min-h-screen bg-[#fffdfa] text-[#1a1a1a]'>
@@ -142,6 +160,22 @@ export default function Flashcards({ onBack }: { onBack: () => void }) {
               {unavailableCount} 个源数据缺释义词暂不参与闪卡
             </p>
           )}
+          <div className='mb-4'>
+            <label htmlFor='flashcard-book' className='mb-2 block text-xs text-slate-400'>词书筛选</label>
+            <select
+              id='flashcard-book'
+              value={book}
+              onChange={(event) => {
+                setBook(event.target.value);
+                setCurrentIndex(0);
+                setIsFlipped(false);
+              }}
+              className='w-full rounded-xl border border-amber-200 bg-white px-3 py-2.5 text-sm text-slate-700'
+            >
+              <option value=''>全部词书（跨书去重）</option>
+              {bookOptions.map((option) => <option key={option.name} value={option.name}>{option.name}（{option.count} 词）</option>)}
+            </select>
+          </div>
           <div className='grid grid-cols-3 gap-2 mb-4'>
             {diffStats.map((s) => (
               <div key={s.level} className='rounded-xl border border-amber-100 bg-white/70 p-3'>

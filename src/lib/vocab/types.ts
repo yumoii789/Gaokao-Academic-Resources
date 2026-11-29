@@ -26,6 +26,9 @@ export interface VocabWord {
   phoneticUs: string;
   difficulty: number; // 1 基础 / 2 进阶 / 3 冲刺
   book: string;
+  sourceBooks?: string[];
+  legacyIds?: string[];
+  legacyWords?: string[];
   senses: Sense[];
   grammar: string;
   forms: WordForms;

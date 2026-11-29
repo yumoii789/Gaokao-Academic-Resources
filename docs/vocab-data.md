@@ -10,7 +10,7 @@
 - words.<slug>.NNN.json — 词条分片，≤500 词/片；首片 001。
 - LICENSE（Apache-2.0 原文随数据分发）+ NOTICE.md。
 
-书：gk-core-140（种子 140 词，1 片，147 KB）、gk688（高考历年真题核心高频688，689 唯一词 / 2 片，372 KB）、gk-outline-2528（突破高考大纲词汇，2,527 唯一词 / 6 片）。三书与 140 词运行时兜底合并后为 2,770 个唯一 headword。
+书：gk-core-140（种子 140 词，1 片，147 KB）、gk688（高考历年真题核心高频688，689 唯一词 / 2 片，372 KB）、gk-outline-2528（突破高考大纲词汇，2,527 唯一词 / 6 片）。三书与 140 词运行时兜底按小写 headword 合并后为 2,768 个唯一词。
 
 ## gk688 词数口径
 
@@ -50,4 +50,4 @@ DictionaryData 为 Apache-2.0；LICENSE 原文随 data/vocab 与 public/data/voc
 ## 后续
 
 - grammar.gk.json（§6.4 语法点库）未生成。
-- dictionary-only 词的例句、语法与词形仍待精修；运行时已挂载 data/vocab 分片，闪卡与其他词汇页面共用统一词池。
+- dictionary-only 词的例句、语法与词形仍待精修；运行时已挂载 data/vocab 分片，闪卡与其他词汇页面共用统一词池。sourceBooks 保留跨书多重归属，词典/闪卡/练习可按任一词书完整筛选；agriculture、conservative 两组历史大小写变体以 legacyIds/legacyWords 保持队列与进度兼容。词典每次渲染 50 条，按需显示更多。

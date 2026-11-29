@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import mockData from '@data/mock_data.json';
 import type { GrammarItem, Sense, VocabWord, WordForms } from './types';
+import { mergeVocabWord } from './engine';
 
 interface RawWord {
   word?: string;
@@ -272,6 +273,7 @@ function normalizeShardWord(raw: unknown, fallbackBook: string): VocabWord | nul
         ];
       })
     : [];
+  const book = typeof raw.book === 'string' && raw.book.trim() ? raw.book.trim() : fallbackBook;
   return {
     id,
     word,
@@ -280,7 +282,8 @@ function normalizeShardWord(raw: unknown, fallbackBook: string): VocabWord | nul
     phoneticUs: typeof raw.phoneticUs === 'string' ? raw.phoneticUs : '',
     difficulty:
       raw.difficulty === 1 || raw.difficulty === 2 || raw.difficulty === 3 ? raw.difficulty : 2,
-    book: typeof raw.book === 'string' && raw.book.trim() ? raw.book.trim() : fallbackBook,
+    book,
+    sourceBooks: [book],
     senses,
     grammar: typeof raw.grammar === 'string' ? raw.grammar : '',
     forms: isRecord(raw.forms) ? (raw.forms as WordForms) : {},
@@ -296,8 +299,8 @@ async function fetchJson(url: string): Promise<unknown> {
 let libraryPromise: Promise<VocabWord[]> | null = null;
 
 // 拉取 books.json 清单 → 并行抓各书分片 → 按 headword 合并进 SEED_WORDS 兜底池：
-// fillLevel === 'full' 的书替换同 headword 词条（数据更全，id 用分片 id 保证学习进度连续），
-// 其余书追加（跳过已有 headword）。任何网络/解析失败都回退 SEED_WORDS，页面不空转。
+// fillLevel === 'full' 的书替换同 headword 词条；大小写历史变体保留原 id/word，并以 legacyIds/legacyWords 兼容进度，
+// 其余书追加；重复 headword 保留现有词条并合并 sourceBooks 归属。任何网络/解析失败都回退 SEED_WORDS，页面不空转。
 export function loadVocabLibrary(): Promise<VocabWord[]> {
   if (!libraryPromise) {
     libraryPromise = (async () => {
@@ -323,18 +326,20 @@ export function loadVocabLibrary(): Promise<VocabWord[]> {
         const pool = SEED_WORDS.slice();
         const byHeadword = new Map<string, number>();
         pool.forEach((w, i) => {
-          if (!byHeadword.has(w.word)) byHeadword.set(w.word, i);
+          const key = w.word.toLowerCase();
+          if (!byHeadword.has(key)) byHeadword.set(key, i);
         });
         for (const { replace, name, rawWords } of fetched) {
           for (const raw of rawWords) {
             const word = normalizeShardWord(raw, name);
             if (!word) continue;
-            const at = byHeadword.get(word.word);
+            const key = word.word.toLowerCase();
+            const at = byHeadword.get(key);
             if (at === undefined) {
-              byHeadword.set(word.word, pool.length);
+              byHeadword.set(key, pool.length);
               pool.push(word);
-            } else if (replace) {
-              pool[at] = word;
+            } else {
+              pool[at] = mergeVocabWord(pool[at], word, replace);
             }
           }
         }

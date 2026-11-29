@@ -5,7 +5,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useVocabPool } from '@/lib/vocab/seed';
-import { highlightExample, nearWords } from '@/lib/vocab/engine';
+import { filterWordsByBook, highlightExample, nearWords, vocabBookOptions } from '@/lib/vocab/engine';
 import type { VocabWord, WordForms } from '@/lib/vocab/types';
 
 const DIFF_CLASS: Record<number, string> = {
@@ -122,29 +122,35 @@ function WordCard({ w }: { w: VocabWord }) {
 export default function DictPage() {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<'all' | 1 | 2 | 3>('all');
+  const [book, setBook] = useState('');
+  const [visibleCount, setVisibleCount] = useState(50);
   const [featured, setFeatured] = useState<VocabWord | null>(null);
   const { words, ready } = useVocabPool();
+  const bookOptions = useMemo(() => vocabBookOptions(words), [words]);
+  const scopedWords = useMemo(() => filterWordsByBook(words, book), [words, book]);
 
   // 词库就绪后随机抽一个例词（避免 SSR/CSR 不匹配；兜底 SEED_WORDS 同样可用）
   useEffect(() => {
-    if (!ready || words.length === 0) return;
-    setFeatured(words[Math.floor(Math.random() * words.length)] ?? null);
-  }, [ready, words]);
+    if (!ready || scopedWords.length === 0) return;
+    setFeatured(scopedWords[Math.floor(Math.random() * scopedWords.length)] ?? null);
+  }, [ready, scopedWords]);
 
   const trimmed = query.trim();
   const q = trimmed.toLowerCase();
+  useEffect(() => setVisibleCount(50), [q, filter, book]);
   const results = useMemo(() => {
-    return words.filter((w) => {
+    return scopedWords.filter((w) => {
       if (filter !== 'all' && w.difficulty !== filter) return false;
       if (!q) return true;
       return w.word.toLowerCase().includes(q) || w.translation.includes(trimmed);
     });
-  }, [q, trimmed, filter, words]);
+  }, [q, trimmed, filter, scopedWords]);
 
   const suggestions = useMemo(() => {
     if (results.length > 0 || !q) return [];
-    return nearWords(trimmed, words);
-  }, [results.length, q, trimmed, words]);
+    return nearWords(trimmed, scopedWords);
+  }, [results.length, q, trimmed, scopedWords]);
+  const visibleResults = results.slice(0, visibleCount);
 
   return (
     <main className="min-h-screen">
@@ -164,6 +170,19 @@ export default function DictPage() {
           aria-label="搜索单词"
           className="w-full rounded-2xl border border-amber-200 bg-white/80 px-5 py-3 text-slate-700 outline-none transition-colors focus:border-amber-600"
         />
+
+        <div className="mt-3">
+          <label htmlFor="dict-book" className="mb-2 block text-xs text-slate-400">词书筛选</label>
+          <select
+            id="dict-book"
+            value={book}
+            onChange={(event) => setBook(event.target.value)}
+            className="w-full rounded-xl border border-amber-200 bg-white px-3 py-2.5 text-sm text-slate-700"
+          >
+            <option value="">全部词书（跨书去重）</option>
+            {bookOptions.map((option) => <option key={option.name} value={option.name}>{option.name}（{option.count} 词）</option>)}
+          </select>
+        </div>
 
         <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="难度筛选">
           {FILTER_CHIPS.map((c) => (
@@ -192,13 +211,22 @@ export default function DictPage() {
           {results.length > 0 ? (
             <>
               <h2 className="mb-3 text-sm text-slate-400">
-                {q || filter !== 'all' ? `找到 ${results.length} 条` : `全部词条 · ${results.length}`}
+                {q || filter !== 'all' || book ? `找到 ${results.length} 条` : `全部词条 · ${results.length}`}
               </h2>
               <div className="space-y-5">
-                {results.map((w) => (
+                {visibleResults.map((w) => (
                   <WordCard key={w.id} w={w} />
                 ))}
               </div>
+              {visibleCount < results.length && (
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((count) => count + 50)}
+                  className="mt-5 w-full rounded-xl border border-amber-200 bg-white px-4 py-3 text-sm text-amber-700 hover:bg-amber-50"
+                >
+                  显示更多（当前 {visibleResults.length} / {results.length} 条）
+                </button>
+              )}
             </>
           ) : (
             <div className="glass-card rounded-3xl p-10 text-center">

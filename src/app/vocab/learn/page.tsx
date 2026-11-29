@@ -18,6 +18,9 @@ import {
   distractorWords,
   buildChoices,
   highlightExample,
+  filterWordsByBook,
+  vocabBookOptions,
+  wordInBook,
 } from '@/lib/vocab/engine';
 import {
   emptyStore,
@@ -170,7 +173,7 @@ function SpellArea({
 export default function LearnPage() {
   const { words, ready } = useVocabPool();
   const restoredRef = useRef(false);
-  const WORD_BY_ID = useMemo(() => new Map(words.map((w) => [w.id, w])), [words]);
+  const WORD_BY_ID = useMemo(() => new Map(words.flatMap((w) => [w.id, ...(w.legacyIds ?? [])].map((id) => [id, w] as const))), [words]);
   const [store, setStore] = useState<QuizStore>(emptyStore);
   const [queue, setQueue] = useState<QuizQueue | null>(null);
   const [view, setView] = useState<'select' | 'practice' | 'done'>('select');
@@ -181,6 +184,8 @@ export default function LearnPage() {
   const [emptyMsg, setEmptyMsg] = useState('');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [result, setResult] = useState<{ correct: number; wrong: number; skipped: number; total: number; mode: LearnMode } | null>(null);
+  const practiceWords = useMemo(() => filterWordsByBook(words, store.settings.book), [words, store.settings.book]);
+  const bookOptions = useMemo(() => vocabBookOptions(words), [words]);
 
   // 挂载：恢复题库
   useEffect(() => {
@@ -198,7 +203,7 @@ export default function LearnPage() {
         const parsed = parseWordQid(qid);
         if (!parsed) return false;
         const word = WORD_BY_ID.get(parsed.wordId);
-        return !!word && (parsed.mode === 'spell' || word.translation.trim().length > 0);
+        return !!word && wordInBook(word, store.settings.book) && (parsed.mode === 'spell' || word.translation.trim().length > 0);
       });
       if (kept.length > 0) {
         const resumed: QuizQueue = { ...saved, items: kept, pos: Math.min(saved.pos, kept.length - 1) };
@@ -209,7 +214,7 @@ export default function LearnPage() {
         clearQueue();
       }
     }
-  }, [ready, WORD_BY_ID]);
+  }, [ready, WORD_BY_ID, store.settings.book]);
 
   const currentWord: VocabWord | null = useMemo(() => {
     if (!queue) return null;
@@ -228,10 +233,10 @@ export default function LearnPage() {
     if (!queue || !currentWord || queue.mode === 'spell') return [];
     const qid = queue.items[queue.pos];
     if (queue.mode === 'en2zh') {
-      return buildChoices(currentWord.translation, distractorTranslations(currentWord, words, qid), qid);
+      return buildChoices(currentWord.translation, distractorTranslations(currentWord, practiceWords, qid), qid);
     }
-    return buildChoices(currentWord.word, distractorWords(currentWord, words, qid), qid);
-  }, [queue, currentWord, words]);
+    return buildChoices(currentWord.word, distractorWords(currentWord, practiceWords, qid), qid);
+  }, [queue, currentWord, practiceWords]);
 
   const statuses: ('correct' | 'wrong' | '')[] = useMemo(() => {
     if (!queue) return [];
@@ -244,9 +249,9 @@ export default function LearnPage() {
   }, [queue, store.settings.lastMode]);
 
   const poolCounts = useMemo(() => {
-    const pools = buildPools(wordQids(activeMode, words), store.records);
+    const pools = buildPools(wordQids(activeMode, practiceWords), store.records);
     return { correct: pools.correct.length, wrong: pools.wrong.length, unseen: pools.unseen.length };
-  }, [activeMode, store.records, words]);
+  }, [activeMode, store.records, practiceWords]);
 
   const isLast = queue ? queue.pos >= queue.items.length - 1 : false;
 
@@ -258,13 +263,13 @@ export default function LearnPage() {
   function startPractice(mode: LearnMode) {
     const built = buildQueue({
       mode,
-      candidateIds: wordQids(mode, words),
+      candidateIds: wordQids(mode, practiceWords),
       records: store.records,
       ratio: store.settings.ratio,
       size: QUEUE_SIZE,
     });
     if (built.items.length === 0) {
-      setEmptyMsg('当前设置下没有可练习的题目，请先在词典页添加词汇或调整抽题权重。');
+      setEmptyMsg('当前设置下没有可练习的题目，请调整词书或抽题权重。');
       return;
     }
     saveQueue(built);
@@ -281,11 +286,19 @@ export default function LearnPage() {
   }
 
   function changeSettings(settings: QuizSettings) {
+    const bookChanged = settings.book !== store.settings.book;
     setStore((prev) => {
       const next = { ...prev, settings };
       saveQuizStore(next);
       return next;
     });
+    if (bookChanged) {
+      clearQueue();
+      setQueue(null);
+      setResult(null);
+      setEmptyMsg('');
+      setView('select');
+    }
   }
 
   function resetRecords() {
@@ -493,7 +506,7 @@ export default function LearnPage() {
                     </p>
                     <p className='text-sm text-slate-500 mt-1'>{MODE_META[mode].desc}</p>
                   </div>
-                  <span className='text-xs text-slate-400 shrink-0 ml-3'>{words.length} 词</span>
+                  <span className='text-xs text-slate-400 shrink-0 ml-3'>{wordQids(mode, practiceWords).length} 词</span>
                 </div>
               </button>
             ))}
@@ -502,6 +515,7 @@ export default function LearnPage() {
         <QuizSettingsDrawer
           open={settingsOpen}
           store={store}
+          books={bookOptions}
           poolCounts={poolCounts}
           onChangeSettings={changeSettings}
           onResetRecords={resetRecords}
@@ -555,6 +569,7 @@ export default function LearnPage() {
         <QuizSettingsDrawer
           open={settingsOpen}
           store={store}
+          books={bookOptions}
           poolCounts={poolCounts}
           onChangeSettings={changeSettings}
           onResetRecords={resetRecords}
@@ -614,6 +629,7 @@ export default function LearnPage() {
       <QuizSettingsDrawer
         open={settingsOpen}
         store={store}
+        books={bookOptions}
         poolCounts={poolCounts}
         onChangeSettings={changeSettings}
         onResetRecords={resetRecords}

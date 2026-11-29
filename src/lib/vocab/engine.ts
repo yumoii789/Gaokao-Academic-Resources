@@ -115,6 +115,48 @@ export function wordQids(mode: LearnMode, words: VocabWord[]): string[] {
     .map((w) => mode + ':' + w.id);
 }
 
+export function wordBookNames(word: VocabWord): string[] {
+  const books = word.sourceBooks?.length ? word.sourceBooks : [word.book];
+  return books.filter((name) => name.trim().length > 0);
+}
+
+export function wordInBook(word: VocabWord, book: string): boolean {
+  return !book || wordBookNames(word).includes(book);
+}
+
+export function mergeVocabWord(existing: VocabWord, incoming: VocabWord, replace: boolean): VocabWord {
+  const sourceBooks = Array.from(new Set([...wordBookNames(existing), ...wordBookNames(incoming)]));
+  const caseVariant = replace && existing.word !== incoming.word && existing.word.toLowerCase() === incoming.word.toLowerCase();
+  if (caseVariant) {
+    return {
+      ...incoming,
+      id: existing.id,
+      word: existing.word,
+      sourceBooks,
+      legacyIds: Array.from(new Set([...(existing.legacyIds ?? []), incoming.id])),
+      legacyWords: Array.from(new Set([...(existing.legacyWords ?? []), incoming.word])),
+    };
+  }
+  return { ...(replace ? incoming : existing), sourceBooks };
+}
+
+export function filterWordsByBook(words: VocabWord[], book: string): VocabWord[] {
+  return book ? words.filter((word) => wordInBook(word, book)) : words;
+}
+
+export interface VocabBookOption {
+  name: string;
+  count: number;
+}
+
+export function vocabBookOptions(words: VocabWord[]): VocabBookOption[] {
+  const counts = new Map<string, number>();
+  for (const word of words) {
+    for (const name of wordBookNames(word)) counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+  return Array.from(counts, ([name, count]) => ({ name, count })).sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
+}
+
 export function parseWordQid(qid: string): { mode: LearnMode; wordId: string } | null {
   const i = qid.indexOf(':');
   if (i <= 0) return null;

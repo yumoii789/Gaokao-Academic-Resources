@@ -9,6 +9,7 @@ import type { QuizSettings, QuizStore } from '@/lib/vocab/types';
 interface QuizSettingsDrawerProps {
   open: boolean;
   store: QuizStore;
+  books?: { name: string; count: number }[];
   poolCounts: { correct: number; wrong: number; unseen: number };
   onChangeSettings: (settings: QuizSettings) => void;
   onResetRecords: () => void;
@@ -21,7 +22,7 @@ const ROWS: { key: 'correct' | 'wrong' | 'unseen'; label: string; hint: string; 
   { key: 'unseen', label: '未答新题', hint: '开拓新词', color: 'text-amber-600' },
 ];
 
-export default function QuizSettingsDrawer({ open, store, poolCounts, onChangeSettings, onResetRecords, onClose }: QuizSettingsDrawerProps) {
+export default function QuizSettingsDrawer({ open, store, books, poolCounts, onChangeSettings, onResetRecords, onClose }: QuizSettingsDrawerProps) {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -49,6 +50,22 @@ export default function QuizSettingsDrawer({ open, store, poolCounts, onChangeSe
         <p className="text-xs text-slate-500 mb-5 leading-relaxed">
           三池权重不必加和为 100，实际按归一化占比生效；某池抽尽后，其权重自动分配给其余池。
         </p>
+
+        {books && books.length > 0 && (
+          <div className="mb-6">
+            <label htmlFor="quiz-book" className="text-sm font-medium text-slate-700">练习词书</label>
+            <select
+              id="quiz-book"
+              value={store.settings.book}
+              onChange={(e) => onChangeSettings({ ...store.settings, book: e.target.value })}
+              className="mt-2 w-full rounded-xl border border-amber-200 bg-white px-3 py-2.5 text-sm text-slate-700"
+            >
+              <option value="">全部词书（跨书去重）</option>
+              {books.map((book) => <option key={book.name} value={book.name}>{book.name}（{book.count} 词）</option>)}
+            </select>
+            <p className="mt-2 text-[11px] leading-5 text-slate-400">跨书重复词会保留全部归属，可按任一词书完整练习。</p>
+          </div>
+        )}
 
         <div className="space-y-5 mb-6">
           {ROWS.map((row) => (
