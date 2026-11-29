@@ -4,7 +4,7 @@
 // （xiaomo-vocab-progress-v1 / xiaomo-vocab-index）完全保留；
 // 由词汇室 Hub 以视图开关挂载，新增 onBack 返回与空数据/空筛选保护。
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { SEED_WORDS } from '@/lib/vocab/seed';
+import { useVocabPool } from '@/lib/vocab/seed';
 
 const PROGRESS_KEY = 'xiaomo-vocab-progress-v1';
 const INDEX_KEY = 'xiaomo-vocab-index';
@@ -40,7 +40,7 @@ function loadProgress(): ProgressMap {
 }
 
 export default function Flashcards({ onBack }: { onBack: () => void }) {
-  const words = SEED_WORDS;
+  const { words, ready } = useVocabPool();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [progress, setProgress] = useState<ProgressMap>({});
@@ -130,8 +130,10 @@ export default function Flashcards({ onBack }: { onBack: () => void }) {
         {/* 词书统计 + 难度筛选（数据驱动） */}
         <div className='glass-card rounded-2xl p-5 mb-6'>
           <div className='flex justify-between items-baseline mb-3'>
-            <h2 className='text-sm font-medium text-slate-600'>词书 · {words[0]?.book}</h2>
-            <span className='font-mono text-xs text-slate-400'>共 {words.length} 词</span>
+            <h2 className='text-sm font-medium text-slate-600'>词书 · 高考核心词库</h2>
+            <span className='font-mono text-xs text-slate-400'>
+              {ready ? `共 ${words.length} 词` : `已显示 ${words.length} 词 · 加载中…`}
+            </span>
           </div>
           <div className='grid grid-cols-3 gap-2 mb-4'>
             {diffStats.map((s) => (

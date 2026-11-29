@@ -10,7 +10,7 @@
 - words.<slug>.NNN.json — 词条分片，≤500 词/片；首片 001。
 - LICENSE（Apache-2.0 原文随数据分发）+ NOTICE.md。
 
-书：gk-core-140（种子 140 词，1 片，147 KB）、gk688（高考历年真题核心高频688，689 唯一词 / 2 片，372 KB）。
+书：gk-core-140（种子 140 词，1 片，147 KB）、gk688（高考历年真题核心高频688，689 唯一词 / 2 片，372 KB）、gk-outline-2528（突破高考大纲词汇，2,527 唯一词 / 6 片）。三书与 140 词运行时兜底合并后为 2,770 个唯一 headword。
 
 ## gk688 词数口径
 
@@ -22,7 +22,7 @@ relation_book_word 中该书 799 行 = 核心高频688词汇 688 行 + 核心扩
 
 种子书（gk-core-140，fillLevel=full）额外：grammar + grammarSource: 'ai-draft-v1'、forms（WordForms 键：plural/past/pastParticiple/presentParticiple/thirdPerson/comparative/superlative）+ formsSource（'irregular-table-v1' | 'rule-morph-v1'）。介词/连词/副词类（despite 等）无可派生屈折，省略 forms。例句 provenance：exampleSource = 'seed-mock-v1'（取自 @data/mock_data.json）或 'ai-draft-v1'（AI 起草，仅种子书 140 词允许）。
 
-词典书（gk688，fillLevel='dictionary-only'，missingFields: ['senses.example','grammar','forms']）：额外带 unit（原书 tag）+ order（原书 bv_order）；不携带 grammar/forms/例句。
+词典书（gk688 / gk-outline-2528，fillLevel='dictionary-only'，missingFields: ['senses.example','grammar','forms']）：额外带 unit（原书 tag）+ order（原书 bv_order）；不携带 grammar/forms/例句。
 
 ## 数据来源与质量边界
 
@@ -37,13 +37,17 @@ node scripts/vocab/build-vocab.mjs --dict D:/mo/dshweb/DictionaryData
 node scripts/vocab/validate-vocab.mjs
 \`\`\`
 
-默认输出 --out data/vocab 并镜像到 --public public/data/vocab；种子词（AI 例句/语法）来自 data/vocab_seed.json 与 scripts/vocab/enrichment/seed-part{1,2,3}.json，其余全部确定性解析，无时间戳，重跑 diff 为空。种子书扩词时更新 seed 输入后重跑即可；扩展其他高考核心书改 --book。
+默认输出 --out data/vocab 并镜像到 --mirror public/data/vocab；种子词（AI 例句/语法）来自 data/vocab_seed.json 与 scripts/vocab/enrichment/seed-part{1,2,3}.json，其余全部确定性解析，无时间戳，重跑 diff 为空。默认同时生成 gk-core-140、gk688 与 gk-outline-2528；种子书扩词时更新 seed 输入后重跑即可，也可用 --book 指定逗号分隔的源书 ID。
 
 ## 许可
 
 DictionaryData 为 Apache-2.0；LICENSE 原文随 data/vocab 与 public/data/vocab 分发，来源与变更见 NOTICE.md。
 
-## 后续（不在本次范围）
+## gk-outline-2528 词数口径与质量边界
+
+源书标称 2,528 词，构建去重后为 2,527 唯一词；62 词无翻译，64 词标记 needsReview。空释义保持为空，不伪造内容。
+
+## 后续
 
 - grammar.gk.json（§6.4 语法点库）未生成。
-- data/vocab 挂载到应用加载逻辑（seed.ts 适配 data/vocab 分片）属应用侧改动。
+- dictionary-only 词的例句、语法与词形仍待精修；运行时已挂载 data/vocab 分片，闪卡与其他词汇页面共用统一词池。

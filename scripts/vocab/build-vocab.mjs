@@ -40,6 +40,11 @@ const OUT = args.out ?? 'data/vocab';
 const MIRROR = args.mirror ?? 'public/data/vocab';
 const ENRICH = args.enrichment ?? 'scripts/vocab/enrichment';
 const CHUNK_SIZE = Number(args['chunk-size'] ?? 500);
+const BOOK_SLUGS = new Map([
+  ['9fc3d7152ba9336a670e36d0', 'gk688'],
+  ['f2217062e9a397a1dca429e7', 'gk-outline-2528'],
+]);
+const DEFAULT_BOOK_IDS = [...BOOK_SLUGS.keys()].join(',');
 if (!fs.existsSync(DICT)) { console.error('FAIL: dictionary repo not found: ' + DICT); process.exit(1); }
 const repoRoot = path.resolve(import.meta.dirname ?? '.', '..', '..');
 
@@ -282,7 +287,7 @@ function mapDifficulty(rawDiff) {
   if (d <= 6) return 2;
   return 3;
 }
-const bookIds = (args.book ?? '9fc3d7152ba9336a670e36d0').split(',').map(s => s.trim()).filter(Boolean);
+const bookIds = (args.book ?? DEFAULT_BOOK_IDS).split(',').map(s => s.trim()).filter(Boolean);
 const dictBooks = [];
 for (const bookId of bookIds) {
   const b = booksById.get(bookId);
@@ -319,7 +324,7 @@ for (const bookId of bookIds) {
     if (bad) entry.needsReview = true;
     words.push(entry);
   }
-  const slug = 'gk688';
+  const slug = BOOK_SLUGS.get(bookId) ?? 'gk-' + bookId.slice(0, 8);
   dictBooks.push({ bookId, name: b.name, slug, words, stats: { noTranslation, needsReview, parseMultiSense: multi, parseSingleSense: single, parseNoPos: noPos, difficulty: diffCount }, relCount: rel.length });
   console.log('  relation rows:', rel.length, '| unique words:', words.length, '| noTranslation:', noTranslation, '| needsReview:', needsReview);
 }
@@ -385,7 +390,7 @@ const NOTICE = [
   '- 从 word.csv / word_translation.csv / book.csv / relation_book_word.zip 抽取子集（按书），转换为 JSON 分片。',
   '- 难度映射为站点 1-3 刻度（difficultyRaw<=3 -> 1; 4-6 -> 2; >=7 -> 3），difficultyRaw 保留。',
   '- 种子书 gk-core-140 的 senses（释义+例句）与 grammar 字段为 AI 辅助撰写（exampleSource=seed-mock-v1 / ai-draft-v1，grammarSource/formsSource 见各条目），并非原数据集内容；原词汇与释义行保留在 translationRaw。',
-  '- 词典书 gk688 仅含原数据集字段（无例句/语法/屈折），由 books.json 的 missingFields 声明。',
+  '- 词典书 gk688 / gk-outline-2528 仅含原数据集字段（无例句/语法/屈折），由 books.json 的 missingFields 声明。',
   '', '原始许可与版权声明见同目录 LICENSE（Apache-2.0）。',
 ].join('\n');
 fs.writeFileSync(outPath(OUT, 'NOTICE.md'), NOTICE + '\n');
