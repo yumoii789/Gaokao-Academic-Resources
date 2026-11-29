@@ -110,7 +110,9 @@ export function buildQueue(opts: {
 }
 
 export function wordQids(mode: LearnMode, words: VocabWord[]): string[] {
-  return words.map((w) => mode + ':' + w.id);
+  return words
+    .filter((w) => mode === 'spell' || w.translation.trim().length > 0)
+    .map((w) => mode + ':' + w.id);
 }
 
 export function parseWordQid(qid: string): { mode: LearnMode; wordId: string } | null {

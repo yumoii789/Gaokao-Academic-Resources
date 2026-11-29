@@ -40,7 +40,9 @@ function loadProgress(): ProgressMap {
 }
 
 export default function Flashcards({ onBack }: { onBack: () => void }) {
-  const { words, ready } = useVocabPool();
+  const { words: allWords, ready } = useVocabPool();
+  const words = useMemo(() => allWords.filter((w) => w.translation.trim().length > 0), [allWords]);
+  const unavailableCount = allWords.length - words.length;
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [progress, setProgress] = useState<ProgressMap>({});
@@ -132,9 +134,14 @@ export default function Flashcards({ onBack }: { onBack: () => void }) {
           <div className='flex justify-between items-baseline mb-3'>
             <h2 className='text-sm font-medium text-slate-600'>词书 · 高考核心词库</h2>
             <span className='font-mono text-xs text-slate-400'>
-              {ready ? `共 ${words.length} 词` : `已显示 ${words.length} 词 · 加载中…`}
+              {ready ? `共 ${words.length} 个可复习词` : `已显示 ${words.length} 词 · 加载中…`}
             </span>
           </div>
+          {ready && unavailableCount > 0 && (
+            <p className='mt-2 text-right text-[10px] text-slate-400'>
+              {unavailableCount} 个源数据缺释义词暂不参与闪卡
+            </p>
+          )}
           <div className='grid grid-cols-3 gap-2 mb-4'>
             {diffStats.map((s) => (
               <div key={s.level} className='rounded-xl border border-amber-100 bg-white/70 p-3'>

@@ -79,7 +79,7 @@ function WordCard({ w }: { w: VocabWord }) {
         </button>
       </div>
 
-      <p className="mt-3 text-lg text-slate-700">{w.translation}</p>
+      <p className="mt-3 text-lg text-slate-700">{w.translation || '释义待补（源数据缺失）'}</p>
 
       {w.senses.length > 0 && (
         <ol className="mt-4 space-y-2">

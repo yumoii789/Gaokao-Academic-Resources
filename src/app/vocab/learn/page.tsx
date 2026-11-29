@@ -196,7 +196,9 @@ export default function LearnPage() {
     if (saved && saved.mode !== 'grammar') {
       const kept = saved.items.filter((qid) => {
         const parsed = parseWordQid(qid);
-        return parsed ? WORD_BY_ID.has(parsed.wordId) : false;
+        if (!parsed) return false;
+        const word = WORD_BY_ID.get(parsed.wordId);
+        return !!word && (parsed.mode === 'spell' || word.translation.trim().length > 0);
       });
       if (kept.length > 0) {
         const resumed: QuizQueue = { ...saved, items: kept, pos: Math.min(saved.pos, kept.length - 1) };
