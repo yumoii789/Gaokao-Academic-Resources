@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests
+        run: npm run test:unit
+
+      - name: Validate vocabulary and grammar data
+        run: |
+          node scripts/vocab/validate-vocab.mjs
+          node scripts/vocab/validate-grammar.mjs
+
+      - name: Check TypeScript
+        run: npx tsc --noEmit --incremental false
+
+      - name: Build static export
+        env:
+          STATIC_EXPORT: "1"
+        run: |
+          mv src/app/api .api_stash
+          trap 'mv .api_stash src/app/api' EXIT
+          npm run build
