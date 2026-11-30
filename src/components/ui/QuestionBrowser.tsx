@@ -4,33 +4,7 @@ import React, { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import type { Paper, Question } from '@/types';
 import QuestionCard from './QuestionCard';
 import StructuredPaper from './StructuredPaper';
-
-const encodePath = (path: string) => path.split('/').map(encodeURIComponent).join('/');
-
-function pdfMirrorCandidates(repository: string, path: string): string[] {
-  const encoded = encodePath(path);
-  return [
-    'https://cdn.jsdelivr.net/gh/' + repository + '@main/' + encoded,
-    'https://fastly.jsdelivr.net/gh/' + repository + '@main/' + encoded,
-    'https://raw.gitmirror.com/' + repository + '/main/' + encoded,
-    'https://raw.githubusercontent.com/' + repository + '/main/' + encoded,
-  ];
-}
-
-async function probeMirror(url: string): Promise<boolean> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 6000);
-  try {
-    const head = await fetch(url, { method: 'HEAD', signal: controller.signal });
-    if (head.ok) return true;
-    const ranged = await fetch(url, { headers: { Range: 'bytes=0-255' }, signal: controller.signal });
-    return ranged.ok;
-  } catch {
-    return false;
-  } finally {
-    clearTimeout(timer);
-  }
-}
+import { encodePath, pdfMirrorCandidates, probeFirstMirror } from '@/lib/pdf-mirror';
 
 function PdfMirrorFrame({ repository, path, title, onResolved }: {
   repository: string;
@@ -44,23 +18,22 @@ function PdfMirrorFrame({ repository, path, title, onResolved }: {
 
   useEffect(() => {
     let cancelled = false;
+    const controller = new AbortController();
     setProbeState('probing');
     setMirrorUrl('');
-    (async () => {
-      for (const candidate of candidates) {
-        const ok = await probeMirror(candidate);
-        if (cancelled) return;
-        if (ok) {
-          setMirrorUrl(candidate);
-          setProbeState('ready');
-          onResolved(candidate);
-          return;
-        }
+    void probeFirstMirror(candidates, controller.signal).then((candidate) => {
+      if (cancelled) return;
+      if (candidate) {
+        setMirrorUrl(candidate);
+        setProbeState('ready');
+        onResolved(candidate);
+      } else {
+        setProbeState('failed');
       }
-      if (!cancelled) setProbeState('failed');
-    })();
+    });
     return () => {
       cancelled = true;
+      controller.abort();
     };
   }, [candidates, onResolved]);
 
