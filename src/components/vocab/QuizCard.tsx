@@ -105,7 +105,8 @@ export default function QuizCard(props: QuizCardProps) {
 
       <div className="glass-card rounded-3xl p-6 sm:p-8 mb-4">{prompt}</div>
 
-      <div className="space-y-3 mb-4" role="group" aria-label="选项">
+      <fieldset className="space-y-3 mb-4">
+        <legend className="sr-only">选项</legend>
         {choices.map((c, i) => {
           const isChosen = i === chosenIdx;
           const isCorrect = i === correctIdx;
@@ -138,7 +139,7 @@ export default function QuizCard(props: QuizCardProps) {
             </button>
           );
         })}
-      </div>
+      </fieldset>
 
       <div aria-live="polite" className="mb-4 min-h-[24px]">
         {answered ? (
