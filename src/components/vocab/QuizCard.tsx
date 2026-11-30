@@ -76,7 +76,7 @@ export default function QuizCard(props: QuizCardProps) {
       <div className="flex items-center justify-between mb-2">
         <h2 className="text-sm font-medium text-amber-800">{title}</h2>
         <p className="text-xs text-slate-500 font-mono">
-          第 {index} / {total} 题
+          第 {index + 1} / {total} 题
         </p>
       </div>
 
@@ -85,6 +85,7 @@ export default function QuizCard(props: QuizCardProps) {
           <button
             key={i}
             type="button"
+            aria-current={i === index ? 'step' : undefined}
             aria-label={'第' + (i + 1) + '题' + (s === 'correct' ? '，已答对' : s === 'wrong' ? '，已答错' : '，未作答')}
             onClick={() => onJump?.(i)}
             className={
@@ -93,7 +94,7 @@ export default function QuizCard(props: QuizCardProps) {
                 ? 'bg-emerald-500 '
                 : s === 'wrong'
                   ? 'bg-rose-400 '
-                  : i === index - 1
+                  : i === index
                     ? 'bg-amber-500 '
                     : 'bg-amber-100 ') +
               (onJump ? 'cursor-pointer hover:opacity-75' : 'cursor-default')
