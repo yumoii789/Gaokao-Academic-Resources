@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "test:unit": "node --test tests/vocab-engine.test.cjs tests/pdf-mirror.test.cjs tests/tutor-context.test.cjs"
   },
   "dependencies": {
     "katex": "^0.19.1",

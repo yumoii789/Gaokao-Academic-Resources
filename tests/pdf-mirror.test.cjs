@@ -1,0 +1,57 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { loadTs } = require('../scripts/test/load-ts.cjs');
+const { pdfMirrorCandidates, probeFirstMirror } = loadTs('src/lib/pdf-mirror.ts');
+
+function mockNetwork(behavior) {
+  const calls = [];
+  const signals = new Map();
+  global.fetch = (url, init = {}) => new Promise((resolve, reject) => {
+    calls.push({ url, method: init.method || 'GET' });
+    signals.set(url, init.signal);
+    let timer;
+    const onAbort = () => {
+      clearTimeout(timer);
+      const error = new Error('aborted');
+      error.name = 'AbortError';
+      reject(error);
+    };
+    if (init.signal?.aborted) return onAbort();
+    init.signal?.addEventListener('abort', onAbort, { once: true });
+    const result = behavior(url, init);
+    timer = setTimeout(() => {
+      init.signal?.removeEventListener('abort', onAbort);
+      resolve({ ok: result.ok });
+    }, result.delay);
+  });
+  return { calls, signals };
+}
+
+test('候选路径编码正确，最快源返回并中止其他探测', async () => {
+  const { calls, signals } = mockNetwork((url, init) => ({
+    delay: url.includes('fastly') ? 20 : 5000,
+    ok: url.includes('fastly') && init.method !== 'HEAD',
+  }));
+  const candidates = pdfMirrorCandidates('owner/repo', 'dir/a b#c.pdf');
+  assert(candidates[0].includes('a%20b%23c.pdf'));
+  const started = Date.now();
+  const winner = await probeFirstMirror(candidates);
+  assert.equal(winner, candidates[1]);
+  assert(Date.now() - started < 1000);
+  assert.equal(calls.filter((call) => call.method === 'HEAD').length, 4);
+  assert(signals.get(candidates[0]).aborted);
+  assert(signals.get(candidates[2]).aborted);
+  assert(signals.get(candidates[3]).aborted);
+});
+
+test('全失败、空候选与外部取消均安全返回', async () => {
+  const { signals } = mockNetwork((url) => ({ delay: url.includes('fail') ? 0 : 5000, ok: false }));
+  assert.equal(await probeFirstMirror(['https://fail.one', 'https://fail.two']), null);
+  assert.equal(await probeFirstMirror([]), null);
+  const parent = new AbortController();
+  const pending = probeFirstMirror(['https://hang.one', 'https://hang.two'], parent.signal);
+  setTimeout(() => parent.abort(), 20);
+  assert.equal(await pending, null);
+  assert(signals.get('https://hang.one').aborted);
+  assert(signals.get('https://hang.two').aborted);
+});
