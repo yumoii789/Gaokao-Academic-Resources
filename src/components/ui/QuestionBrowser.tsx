@@ -119,11 +119,13 @@ export default function QuestionBrowser({
     );
   }, [papers, subject, year, paperQuery]);
   const allowedPaperIds = useMemo(() => new Set(papers.map(p => p.paperId)), [papers]);
+  const searchEnabled = view === 'search' && deferredQuery.trim().length >= 2;
   useEffect(() => {
-    if (view !== 'search' || deferredQuery.trim().length < 2 || searchData) return;
+    if (!searchEnabled || searchData) return;
     let cancelled = false;
+    const controller = new AbortController();
     setSearchStatus('loading');
-    fetch('/Gaokao-Academic-Resources/data/search-index.json')
+    fetch('/Gaokao-Academic-Resources/data/search-index.json', { signal: controller.signal })
       .then(response => {
         if (!response.ok) throw new Error('HTTP ' + response.status);
         return response.json();
@@ -136,8 +138,12 @@ export default function QuestionBrowser({
       .catch(() => {
         if (!cancelled) setSearchStatus('error');
       });
-    return () => { cancelled = true; };
-  }, [view, deferredQuery, searchData, searchAttempt]);
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+    // 只随检索条件开关变化，继续输入不会重复下载大索引。
+  }, [searchEnabled, searchData, searchAttempt]);
 
   const searchResults = useMemo(() => {
     const query = deferredQuery.trim().toLowerCase();
