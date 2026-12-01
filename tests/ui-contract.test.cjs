@@ -84,6 +84,16 @@ test('音标为屏幕阅读器提供英美发音语义', () => {
   assert(learn.includes('<PhoneticText kind="uk"') && learn.includes('<PhoneticText kind="us"'));
 });
 
+test('拼写与AI追问输入具有可访问名称', () => {
+  const learn = fs.readFileSync('src/app/vocab/learn/page.tsx', 'utf8');
+  const question = fs.readFileSync('src/components/ui/QuestionCard.tsx', 'utf8');
+  assert(learn.includes("aria-label='输入英文拼写'"));
+  assert(learn.includes("autoComplete='off'"));
+  assert(learn.includes("autoCapitalize='none'"));
+  assert(learn.includes('spellCheck={false}'));
+  assert(question.includes("aria-label='继续追问本题'"));
+});
+
 test('移动端能力查询与键盘视口契约保持有效', () => {
   const css = fs.readFileSync('src/app/globals.css', 'utf8');
   const layout = fs.readFileSync('src/app/layout.tsx', 'utf8');

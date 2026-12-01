@@ -276,6 +276,7 @@ export default function QuestionCard({ question, index, highlighted = false }: {
         <div className="mt-3 flex gap-2">
           <input
             value={aiInput}
+            aria-label='继续追问本题'
             onChange={event => setAiInput(event.target.value)}
             onKeyDown={event => { if (event.key === 'Enter') void sendFollowUp(); }}
             placeholder="继续追问（多轮对话）…"

@@ -156,6 +156,10 @@ function SpellArea({
       ) : null}
       <input
         type='text'
+        aria-label='输入英文拼写'
+        autoComplete='off'
+        autoCapitalize='none'
+        spellCheck={false}
         value={value}
         onChange={(e) => setValue(e.target.value)}
         placeholder='输入英文拼写…'
