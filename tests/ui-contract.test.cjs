@@ -123,6 +123,14 @@ test('词典结果数量变化会礼貌播报且不打断阅读', () => {
   assert(source.includes('aria-atomic="true"'));
 });
 
+test('AI与后台错误使用alert，保存成功使用status', () => {
+  const question = fs.readFileSync('src/components/ui/QuestionCard.tsx', 'utf8');
+  const admin = fs.readFileSync('src/app/admin/page.tsx', 'utf8');
+  assert(question.includes('role="alert"'));
+  assert.equal(admin.split('role="alert"').length - 1, 2);
+  assert(admin.includes('role="status"'));
+});
+
 test('移动端能力查询与键盘视口契约保持有效', () => {
   const css = fs.readFileSync('src/app/globals.css', 'utf8');
   const layout = fs.readFileSync('src/app/layout.tsx', 'utf8');

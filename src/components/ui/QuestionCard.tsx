@@ -302,7 +302,7 @@ export default function QuestionCard({ question, index, highlighted = false }: {
       )}
 
       {aiState === 'error' && (
-        <div className="mt-4 p-3 rounded-xl bg-red-50 border border-red-100 text-sm text-red-600">
+        <div role="alert" className="mt-4 p-3 rounded-xl bg-red-50 border border-red-100 text-sm text-red-600">
           {aiError || 'AI 服务暂不可用，请检查网络后重试。'}
         </div>
       )}

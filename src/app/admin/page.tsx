@@ -228,7 +228,7 @@ export default function AdminPage() {
                 <p className="text-xs text-slate-400">密码仅以 SHA-256 哈希存于本浏览器，用于保护本页配置。</p>
               </>
             )}
-            {authError && <p className="text-sm text-red-600">{authError}</p>}
+            {authError && <p role="alert" className="text-sm text-red-600">{authError}</p>}
           </div>
         ) : (
           <>
@@ -298,7 +298,7 @@ export default function AdminPage() {
                 <button className={ghostBtn} onClick={handleAddModel}>添加</button>
               </div>
 
-              {modelError && <p className="text-sm text-red-600">{modelError}</p>}
+              {modelError && <p role="alert" className="text-sm text-red-600">{modelError}</p>}
 
               {config.customProvider && config.customProvider.models.length > 0 && (
                 <div className="max-h-44 overflow-y-auto rounded-lg border border-slate-100 divide-y divide-slate-50">
@@ -351,7 +351,7 @@ export default function AdminPage() {
               <div className="flex flex-wrap items-center gap-3">
                 <button className={primaryBtn} onClick={handleSave}>保存配置</button>
                 <button className={ghostBtn} onClick={handleRestoreDefault}>恢复默认</button>
-                {savedAt && <span className="text-sm text-emerald-600">{savedAt}</span>}
+                {savedAt && <span role="status" className="text-sm text-emerald-600">{savedAt}</span>}
               </div>
             </section>
 
