@@ -275,6 +275,19 @@ export function blankExample(
   return { before: h.before, after: h.after };
 }
 
+export function vocabSearchRank(word: VocabWord, rawQuery: string): number {
+  const query = rawQuery.trim().toLowerCase();
+  if (!query) return 0;
+  const headword = word.word.toLowerCase();
+  const translation = word.translation.toLowerCase();
+  if (headword === query) return 0;
+  if (headword.startsWith(query)) return 1;
+  if (translation === query) return 2;
+  if (translation.startsWith(query)) return 3;
+  if (headword.includes(query)) return 4;
+  return 5;
+}
+
 // 词典无结果时的近形词建议
 export function nearWords(query: string, pool: VocabWord[], limit = 6): VocabWord[] {
   const q = query.trim().toLowerCase();

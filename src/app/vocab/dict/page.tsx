@@ -5,7 +5,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useVocabPool } from '@/lib/vocab/seed';
-import { filterWordsByBook, highlightExample, nearWords, vocabBookOptions } from '@/lib/vocab/engine';
+import { filterWordsByBook, highlightExample, nearWords, vocabBookOptions, vocabSearchRank } from '@/lib/vocab/engine';
 import type { VocabWord, WordForms } from '@/lib/vocab/types';
 import { buildWordTutorPrompt, vocabTutorHref } from '@/lib/vocab/tutor-context';
 import PhoneticText from '@/components/vocab/PhoneticText';
@@ -149,11 +149,12 @@ export default function DictPage() {
   const q = trimmed.toLowerCase();
   useEffect(() => setVisibleCount(50), [q, filter, book]);
   const results = useMemo(() => {
-    return scopedWords.filter((w) => {
+    const matched = scopedWords.filter((w) => {
       if (filter !== 'all' && w.difficulty !== filter) return false;
       if (!q) return true;
       return w.word.toLowerCase().includes(q) || w.translation.includes(trimmed);
     });
+    return q ? matched.sort((a, b) => vocabSearchRank(a, trimmed) - vocabSearchRank(b, trimmed)) : matched;
   }, [q, trimmed, filter, scopedWords]);
 
   const suggestions = useMemo(() => {
