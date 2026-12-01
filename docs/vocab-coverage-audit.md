@@ -1,5 +1,7 @@
 # 词库覆盖率审计报告（vocab coverage audit）
 
+> **状态说明（2026-12-01）**：本文保留早期审计快照。下文“站点当前”“后续步骤”等表述均指当时状态，不代表当前实现。现已完成词库分片与多词书挂载，按小写 headword 合并后为 **2,768 个唯一词**，语法题库为 **36 题**。当前维护说明以 README.md 和 docs/vocab-data.md 为准。
+
 - 审计对象：本站词库数据现状 vs 上游 [LinXueyuanStdio/DictionaryData](https://github.com/LinXueyuanStdio/DictionaryData)
 - 审计方式：纯本地实测 + git 协议网络核验（无浏览器、未修改任何业务文件；临时克隆写入系统 Temp 并已清理）
 - 上游 HEAD：`032c3cd60cf97ac7e0211a37af152aebb8bf6984`（2025-03-28，"Merge pull request #2"）
