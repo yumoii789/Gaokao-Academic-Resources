@@ -126,7 +126,9 @@ const lic = exists(path.join(dir, 'LICENSE')) ? fs.readFileSync(path.join(dir, '
 if (!lic.includes('Apache License')) fail('LICENSE 不是 Apache-2.0 文本');
 
 function finish() {
-  for (const i of infos) console.log('INFO: ' + i);
+  const INFO_PREVIEW = 20;
+  infos.slice(0, INFO_PREVIEW).forEach((i) => console.log('INFO: ' + i));
+  if (infos.length > INFO_PREVIEW) console.log('INFO: 其余 ' + (infos.length - INFO_PREVIEW) + ' 条跨书提示已省略（总数 ' + infos.length + '）');
   if (errors.length) { for (const e of errors) console.error('FAIL: ' + e); console.log('\n' + errors.length + ' 项失败'); process.exit(1); }
   console.log('PASS: 词汇数据校验通过 (' + (books?.books?.length ?? 0) + ' 本书, ' + infos.length + ' 条提示)');
 }
