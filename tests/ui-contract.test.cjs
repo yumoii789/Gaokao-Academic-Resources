@@ -38,6 +38,15 @@ test('设置与关闭按钮通过伪元素达到44px以上命中区', () => {
   assert(hub.includes('before:-inset-y-[10px]'));
 });
 
+test('锁定背景后设置面板仍在视口内且自身可滚动', () => {
+  const source = fs.readFileSync('src/components/vocab/QuizSettings.tsx', 'utf8');
+  assert(source.includes('max-h-[calc(100vh-2rem)]'));
+  assert(source.includes('supports-[height:100dvh]:max-h-[calc(100dvh-2rem)]'));
+  assert(source.includes('overflow-y-auto'));
+  assert(source.includes('overscroll-contain'));
+  assert(source.includes('restoreScroll();'));
+});
+
 test('移动端能力查询与键盘视口契约保持有效', () => {
   const css = fs.readFileSync('src/app/globals.css', 'utf8');
   const layout = fs.readFileSync('src/app/layout.tsx', 'utf8');

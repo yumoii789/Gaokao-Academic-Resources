@@ -62,7 +62,7 @@ export default function QuizSettingsDrawer({ open, store, books, poolCounts, onC
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label="抽题设置">
       <button type="button" aria-label="关闭设置" onClick={onClose} className="absolute inset-0 bg-slate-900/30 backdrop-blur-sm cursor-default" />
-      <div ref={panelRef} className="relative glass-card rounded-3xl w-full sm:max-w-md m-4 p-6 animate-in fade-in slide-in-from-bottom-4">
+      <div ref={panelRef} className="relative glass-card rounded-3xl w-full sm:max-w-md m-4 p-6 max-h-[calc(100vh-2rem)] supports-[height:100dvh]:max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain animate-in fade-in slide-in-from-bottom-4">
         <div className="flex items-center justify-between mb-5">
           <h2 className="academic-title text-xl text-slate-800">抽题设置</h2>
           <button ref={closeRef} type="button" onClick={onClose} className="relative before:absolute before:-inset-1 before:content-[''] w-9 h-9 rounded-full hover:bg-amber-50 text-slate-400 hover:text-amber-600 text-lg" aria-label="关闭">✕</button>
