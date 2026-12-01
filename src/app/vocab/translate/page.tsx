@@ -147,6 +147,7 @@ export default function VocabTranslatePage() {
             maxLength={TRANSLATE_MAX_CHARS}
             rows={5}
             dir="auto"
+            lang={dir === 'en2zh' ? 'en' : 'zh-CN'}
             placeholder={dir === 'en2zh' ? '输入要翻译的英语…' : '输入要翻译的中文…'}
             className="mt-2 w-full resize-y rounded-2xl border border-amber-200 bg-white px-4 py-3 text-sm leading-relaxed placeholder:text-slate-400 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/30"
           />

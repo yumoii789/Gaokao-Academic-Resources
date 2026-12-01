@@ -94,6 +94,13 @@ test('拼写与AI追问输入具有可访问名称', () => {
   assert(question.includes("aria-label='继续追问本题'"));
 });
 
+test('翻译原文与结果均具有正确语言属性', () => {
+  const source = fs.readFileSync('src/app/vocab/translate/page.tsx', 'utf8');
+  assert(source.includes('id="translate-source"'));
+  assert(source.includes("lang={dir === 'en2zh' ? 'en' : 'zh-CN'}"));
+  assert(source.includes("lang={dir === 'en2zh' ? 'zh-CN' : 'en'}"));
+});
+
 test('移动端能力查询与键盘视口契约保持有效', () => {
   const css = fs.readFileSync('src/app/globals.css', 'utf8');
   const layout = fs.readFileSync('src/app/layout.tsx', 'utf8');
