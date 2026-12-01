@@ -23,6 +23,10 @@ relation_book_word 中该书 799 行 = 核心高频688词汇 688 行 + 核心扩
 
 种子书（gk-core-140，fillLevel=full）额外：grammar + grammarSource: 'ai-draft-v1'、forms（WordForms 键：plural/past/pastParticiple/presentParticiple/thirdPerson/comparative/superlative）+ formsSource（'irregular-table-v1' | 'rule-morph-v1'）。介词/连词/副词类（despite 等）无可派生屈折，省略 forms。例句 provenance：exampleSource = 'seed-mock-v1'（取自 @data/mock_data.json）或 'ai-draft-v1'（AI 起草，仅种子书 140 词允许）。
 
+当前 gk-core-140 的 140 个 headword 均位于 A–E 字母范围，其中 69 个动词带过去式字段；不规则动词表目前只需覆盖 bid，不规则名词表覆盖 crisis。不要把这一例外表视为全字母完整表，扩充种子范围时必须重新审计不规则词。
+
+词形生成使用公开字段 past / pastParticiple / presentParticiple / thirdPerson / plural / comparative / superlative。多音节动词默认不双写，admit、commit、embarrass 等末音节重读例外显式列入 FORCE_DOUBLE；比较级采用单音节 -er/-est、双音节 y 结尾 -ier/-iest、其余双音节及以上 more/most 的保守规则，典型样例由 tests/vocab-forms.test.cjs 固化。
+
 词典书（gk688 / gk-outline-2528，fillLevel='dictionary-only'，missingFields: ['senses.example','grammar','forms']）：额外带 unit（原书 tag）+ order（原书 bv_order）；不携带 grammar/forms/例句。
 
 ## 数据来源与质量边界
