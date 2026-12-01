@@ -86,7 +86,7 @@ export default function Hub({ onOpenFlashcards }: HubProps) {
           <button
             type="button"
             onClick={() => setSettingsOpen(true)}
-            className="px-3 py-1 rounded-full border border-amber-200 text-amber-700 hover:bg-amber-50 transition-colors"
+            className="relative before:absolute before:-inset-y-[10px] before:-inset-x-1 before:content-[''] px-3 py-1 rounded-full border border-amber-200 text-amber-700 hover:bg-amber-50 transition-colors"
             aria-label="抽题设置"
           >
             ⚙ 抽题设置

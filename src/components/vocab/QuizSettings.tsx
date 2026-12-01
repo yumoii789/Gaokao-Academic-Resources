@@ -44,7 +44,7 @@ export default function QuizSettingsDrawer({ open, store, books, poolCounts, onC
       <div className="relative glass-card rounded-3xl w-full sm:max-w-md m-4 p-6 animate-in fade-in slide-in-from-bottom-4">
         <div className="flex items-center justify-between mb-5">
           <h2 className="academic-title text-xl text-slate-800">抽题设置</h2>
-          <button type="button" onClick={onClose} className="w-9 h-9 rounded-full hover:bg-amber-50 text-slate-400 hover:text-amber-600 text-lg" aria-label="关闭">✕</button>
+          <button type="button" onClick={onClose} className="relative before:absolute before:-inset-1 before:content-[''] w-9 h-9 rounded-full hover:bg-amber-50 text-slate-400 hover:text-amber-600 text-lg" aria-label="关闭">✕</button>
         </div>
 
         <p className="text-xs text-slate-500 mb-5 leading-relaxed">

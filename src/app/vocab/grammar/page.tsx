@@ -285,7 +285,7 @@ export default function GrammarPage() {
           </Link>
           <button
             onClick={() => setSettingsOpen(true)}
-            className='w-9 h-9 rounded-full border border-slate-200 bg-white text-slate-500 hover:text-amber-600 hover:border-amber-200 transition-colors'
+            className="relative before:absolute before:-inset-1 before:content-[''] w-9 h-9 rounded-full border border-slate-200 bg-white text-slate-500 hover:text-amber-600 hover:border-amber-200 transition-colors"
             aria-label='抽题设置'
           >
             ⚙️

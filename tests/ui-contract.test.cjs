@@ -27,6 +27,17 @@ test('进度条保持8px视觉高度但具有48px触摸命中区', () => {
   assert(source.includes('before:absolute'));
 });
 
+test('设置与关闭按钮通过伪元素达到44px以上命中区', () => {
+  const settings = fs.readFileSync('src/components/vocab/QuizSettings.tsx', 'utf8');
+  const learn = fs.readFileSync('src/app/vocab/learn/page.tsx', 'utf8');
+  const grammar = fs.readFileSync('src/app/vocab/grammar/page.tsx', 'utf8');
+  const hub = fs.readFileSync('src/components/vocab/Hub.tsx', 'utf8');
+  assert(settings.includes('before:-inset-1'));
+  assert.equal(learn.split('before:-inset-1').length - 1, 2);
+  assert(grammar.includes('before:-inset-1'));
+  assert(hub.includes('before:-inset-y-[10px]'));
+});
+
 test('移动端能力查询与键盘视口契约保持有效', () => {
   const css = fs.readFileSync('src/app/globals.css', 'utf8');
   const layout = fs.readFileSync('src/app/layout.tsx', 'utf8');
