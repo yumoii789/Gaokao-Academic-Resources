@@ -4,6 +4,7 @@
 // 三池权重滑杆（不必加和为 100，展示归一化占比）+ 恢复默认 + 清空对错记录。
 import React, { useEffect, useRef } from 'react';
 import { keepFocusInside } from '@/lib/focus';
+import { lockBodyScroll } from '@/lib/body-scroll-lock';
 import { DEFAULT_RATIO } from '@/lib/vocab/store';
 import type { QuizSettings, QuizStore } from '@/lib/vocab/types';
 
@@ -32,6 +33,7 @@ export default function QuizSettingsDrawer({ open, store, books, poolCounts, onC
 
   useEffect(() => {
     if (!open) return;
+    const restoreScroll = lockBodyScroll();
     previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const frame = window.requestAnimationFrame(() => closeRef.current?.focus());
     const onKey = (event: KeyboardEvent) => {
@@ -44,6 +46,7 @@ export default function QuizSettingsDrawer({ open, store, books, poolCounts, onC
     };
     document.addEventListener('keydown', onKey);
     return () => {
+      restoreScroll();
       window.cancelAnimationFrame(frame);
       document.removeEventListener('keydown', onKey);
       if (previousFocusRef.current?.isConnected) previousFocusRef.current.focus();
