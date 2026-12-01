@@ -89,7 +89,7 @@ export default function QuizCard(props: QuizCardProps) {
             aria-label={'第' + (i + 1) + '题' + (s === 'correct' ? '，已答对' : s === 'wrong' ? '，已答错' : '，未作答')}
             onClick={() => onJump?.(i)}
             className={
-              'h-2 flex-1 rounded-full transition-all ' +
+              'relative h-2 flex-1 rounded-full transition-all before:absolute before:-inset-y-5 before:content-[\'\'] ' +
               (s === 'correct'
                 ? 'bg-emerald-500 '
                 : s === 'wrong'
