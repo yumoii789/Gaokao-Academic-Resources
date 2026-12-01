@@ -52,6 +52,34 @@ test('MyMemory成功时返回译文并累计本日字符', async () => {
   assert.equal(readTranslateUsage(), 5);
 });
 
+test('MyMemory失败后AI备用通道可流式返回完整译文', async () => {
+  mockStorage();
+  const calls = [];
+  global.fetch = async (url) => {
+    calls.push(String(url));
+    if (String(url).includes('api.mymemory.translated.net')) {
+      return { ok: false, status: 503, json: async () => ({}) };
+    }
+    const chunks = [
+      'data: {"choices":[{"delta":{"content":"你"}}]}\n\n',
+      'data: {"choices":[{"delta":{"content":"好"}}]}\n\ndata: [DONE]\n\n',
+    ];
+    let index = 0;
+    const reader = {
+      read: async () => index < chunks.length
+        ? { done: false, value: new TextEncoder().encode(chunks[index++]) }
+        : { done: true, value: undefined },
+    };
+    return { ok: true, body: { getReader: () => reader } };
+  };
+  const result = await translateWithFallback('hello', 'en2zh');
+  assert.equal(result.text, '你好');
+  assert.equal(result.provider, 'AI 备用通道');
+  assert.equal(result.degraded, true);
+  assert.equal(readTranslateUsage(), 0);
+  assert(calls.some((url) => url.includes('text.pollinations.ai/openai')));
+});
+
 test('主通道与AI备用通道均失败时返回统一用户错误且不记用量', async () => {
   console.warn = () => {};
   mockStorage();
