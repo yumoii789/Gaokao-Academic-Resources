@@ -187,6 +187,7 @@ export default function AdminPage() {
                   <input
                     id="admin-pass"
                     type="password"
+                    autoComplete="current-password"
                     className={input}
                     value={password}
                     onChange={event => setPassword(event.target.value)}
@@ -205,6 +206,7 @@ export default function AdminPage() {
                   <input
                     id="new-pass"
                     type="password"
+                    autoComplete="new-password"
                     className={input}
                     value={password}
                     onChange={event => setPassword(event.target.value)}
@@ -215,6 +217,7 @@ export default function AdminPage() {
                   <input
                     id="new-pass2"
                     type="password"
+                    autoComplete="new-password"
                     className={input}
                     value={password2}
                     onChange={event => setPassword2(event.target.value)}
@@ -239,6 +242,10 @@ export default function AdminPage() {
                   <label className={label} htmlFor="base-url">接口地址（到版本段前，如 https://api.deepseek.com 或 …/v1）</label>
                   <input
                     id="base-url"
+                    type="url"
+                    inputMode="url"
+                    autoCapitalize="none"
+                    spellCheck={false}
                     className={input}
                     value={config.customProvider?.baseUrl ?? ''}
                     onChange={event => {
@@ -256,6 +263,9 @@ export default function AdminPage() {
                   <input
                     id="api-key"
                     type="password"
+                    autoComplete="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
                     className={input}
                     value={config.customProvider?.apiKey ?? ''}
                     onChange={event => {
@@ -274,7 +284,11 @@ export default function AdminPage() {
                 <button className={ghostBtn} onClick={() => void handleFetchModels()} disabled={fetching}>
                   {fetching ? '获取中…' : '自动获取模型列表'}
                 </button>
+                <label className="sr-only" htmlFor="new-model">手动添加模型 id</label>
                 <input
+                  id="new-model"
+                  autoCapitalize="none"
+                  spellCheck={false}
                   className={input + ' flex-1 min-w-40'}
                   value={newModel}
                   onChange={event => setNewModel(event.target.value)}
@@ -326,6 +340,7 @@ export default function AdminPage() {
                 <input
                   id="max-per-day"
                   type="number"
+                  inputMode="numeric"
                   min={1}
                   className={input}
                   value={config.maxPerDay}

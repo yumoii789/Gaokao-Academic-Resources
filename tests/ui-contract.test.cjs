@@ -54,6 +54,17 @@ test('默认键盘焦点环不覆盖组件自定义focus-visible样式', () => {
   assert(css.includes('outline-offset: 3px'));
 });
 
+test('后台表单具有可访问名称与合适自动填充语义', () => {
+  const source = fs.readFileSync('src/app/admin/page.tsx', 'utf8');
+  assert(source.includes('htmlFor="new-model"'));
+  assert(source.includes('id="new-model"'));
+  assert(source.includes('autoComplete="current-password"'));
+  assert.equal(source.split('autoComplete="new-password"').length - 1, 2);
+  assert(source.includes('autoComplete="off"'));
+  assert(source.includes('type="url"'));
+  assert(source.includes('inputMode="numeric"'));
+});
+
 test('移动端能力查询与键盘视口契约保持有效', () => {
   const css = fs.readFileSync('src/app/globals.css', 'utf8');
   const layout = fs.readFileSync('src/app/layout.tsx', 'utf8');
