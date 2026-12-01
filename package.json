@@ -7,7 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test:unit": "node --test tests/vocab-engine.test.cjs tests/pdf-mirror.test.cjs tests/tutor-context.test.cjs tests/vocab-store.test.cjs tests/ui-contract.test.cjs"
+    "test:unit": "node --test tests/vocab-engine.test.cjs tests/pdf-mirror.test.cjs tests/tutor-context.test.cjs tests/vocab-store.test.cjs tests/ui-contract.test.cjs tests/focus.test.cjs"
   },
   "dependencies": {
     "katex": "^0.19.1",

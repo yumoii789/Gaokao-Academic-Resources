@@ -2,7 +2,8 @@
 
 // 抽题设置抽屉 —— proposal §5.1 / §7.2：
 // 三池权重滑杆（不必加和为 100，展示归一化占比）+ 恢复默认 + 清空对错记录。
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
+import { keepFocusInside } from '@/lib/focus';
 import { DEFAULT_RATIO } from '@/lib/vocab/store';
 import type { QuizSettings, QuizStore } from '@/lib/vocab/types';
 
@@ -23,14 +24,31 @@ const ROWS: { key: 'correct' | 'wrong' | 'unseen'; label: string; hint: string; 
 ];
 
 export default function QuizSettingsDrawer({ open, store, books, poolCounts, onChangeSettings, onResetRecords, onClose }: QuizSettingsDrawerProps) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  useEffect(() => { onCloseRef.current = onClose; }, [onClose]);
+
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const frame = window.requestAnimationFrame(() => closeRef.current?.focus());
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+      keepFocusInside(event, panelRef.current);
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      document.removeEventListener('keydown', onKey);
+      if (previousFocusRef.current?.isConnected) previousFocusRef.current.focus();
+    };
+  }, [open]);
 
   if (!open) return null;
 
@@ -41,10 +59,10 @@ export default function QuizSettingsDrawer({ open, store, books, poolCounts, onC
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label="抽题设置">
       <button type="button" aria-label="关闭设置" onClick={onClose} className="absolute inset-0 bg-slate-900/30 backdrop-blur-sm cursor-default" />
-      <div className="relative glass-card rounded-3xl w-full sm:max-w-md m-4 p-6 animate-in fade-in slide-in-from-bottom-4">
+      <div ref={panelRef} className="relative glass-card rounded-3xl w-full sm:max-w-md m-4 p-6 animate-in fade-in slide-in-from-bottom-4">
         <div className="flex items-center justify-between mb-5">
           <h2 className="academic-title text-xl text-slate-800">抽题设置</h2>
-          <button type="button" onClick={onClose} className="relative before:absolute before:-inset-1 before:content-[''] w-9 h-9 rounded-full hover:bg-amber-50 text-slate-400 hover:text-amber-600 text-lg" aria-label="关闭">✕</button>
+          <button ref={closeRef} type="button" onClick={onClose} className="relative before:absolute before:-inset-1 before:content-[''] w-9 h-9 rounded-full hover:bg-amber-50 text-slate-400 hover:text-amber-600 text-lg" aria-label="关闭">✕</button>
         </div>
 
         <p className="text-xs text-slate-500 mb-5 leading-relaxed">
