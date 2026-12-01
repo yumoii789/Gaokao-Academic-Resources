@@ -34,7 +34,7 @@ https://yumoii789.github.io/Gaokao-Academic-Resources/
 
 ## 本地开发
 
-推荐使用 Node.js 20：
+推荐使用 Node.js 24：
 
 ~~~bash
 npm ci
