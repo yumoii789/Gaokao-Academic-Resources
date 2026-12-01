@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import mockData from '@data/mock_data.json';
 import type { GrammarItem, Sense, VocabWord, WordForms } from './types';
-import { mergeVocabWord } from './engine';
+import { fulfilledValues, mergeVocabWord } from './engine';
 
 interface RawWord {
   word?: string;
@@ -307,7 +307,7 @@ export function loadVocabLibrary(): Promise<VocabWord[]> {
       try {
         const manifest = (await fetchJson(`${VOCAB_DATA_BASE}/books.json`)) as { books?: unknown };
         const books = Array.isArray(manifest.books) ? manifest.books.filter(isRecord) : [];
-        const fetched = await Promise.all(
+        const fetched = await fulfilledValues(
           books.map(async (book) => {
             const files = Array.isArray(book.chunkFiles)
               ? book.chunkFiles.filter((f): f is string => typeof f === 'string')

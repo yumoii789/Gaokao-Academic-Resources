@@ -115,6 +115,13 @@ export function wordQids(mode: LearnMode, words: VocabWord[]): string[] {
     .map((w) => mode + ':' + w.id);
 }
 
+export async function fulfilledValues<T>(promises: Promise<T>[]): Promise<T[]> {
+  const results = await Promise.allSettled(promises);
+  return results
+    .filter((result): result is PromiseFulfilledResult<Awaited<T>> => result.status === 'fulfilled')
+    .map((result) => result.value as T);
+}
+
 export function wordBookNames(word: VocabWord): string[] {
   const books = word.sourceBooks?.length ? word.sourceBooks : [word.book];
   return books.filter((name) => name.trim().length > 0);

@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadTs } = require('../scripts/test/load-ts.cjs');
-const { wordQids, mergeVocabWord, filterWordsByBook, vocabBookOptions, vocabSearchRank } = loadTs('src/lib/vocab/engine.ts');
+const { wordQids, mergeVocabWord, filterWordsByBook, vocabBookOptions, vocabSearchRank, fulfilledValues } = loadTs('src/lib/vocab/engine.ts');
 
 function word(overrides) {
   return {
@@ -52,4 +52,14 @@ test('词典搜索按精确、前缀和释义相关度稳定排序', () => {
   const sortedChinese = chinese.slice().sort((a, b) => vocabSearchRank(a, '放弃') - vocabSearchRank(b, '放弃'));
   assert.deepEqual(sortedChinese.map((item) => item.id), ['exactZh', 'prefixZh', 'containsZh']);
   assert.equal(vocabSearchRank(pool[0], ''), 0);
+});
+
+test('部分词书加载失败时仍保留成功结果且维持顺序', async () => {
+  const values = await fulfilledValues([
+    Promise.resolve('seed'),
+    Promise.reject(new Error('one book failed')),
+    Promise.resolve('core'),
+  ]);
+  assert.deepEqual(values, ['seed', 'core']);
+  assert.deepEqual(await fulfilledValues([Promise.reject(new Error('offline'))]), []);
 });
