@@ -53,7 +53,13 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: "{\"@context\":\"https://schema.org\",\"@type\":\"WebSite\",\"name\":\"小墨高考\",\"url\":\"https://yumoii789.github.io/Gaokao-Academic-Resources/\",\"description\":\"普通高考 · 春季高考 · 词汇工坊。权威真题、启发式 AI 助教、高效学习工具。\",\"inLanguage\":\"zh-CN\"}" }}
         />
-        {children}
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-white"
+        >
+          跳转到主要内容
+        </a>
+        <div id="main-content" tabIndex={-1}>{children}</div>
         <VisitTracker />
         <footer className='border-t border-slate-100 bg-white/60'>
           <div className='mx-auto max-w-5xl px-4 py-6 text-center text-xs text-slate-400'>

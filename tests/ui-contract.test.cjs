@@ -65,6 +65,15 @@ test('后台表单具有可访问名称与合适自动填充语义', () => {
   assert(source.includes('inputMode="numeric"'));
 });
 
+test('全站提供跳转到主要内容的键盘链接', () => {
+  const layout = fs.readFileSync('src/app/layout.tsx', 'utf8');
+  assert(layout.includes('href="#main-content"'));
+  assert(layout.includes('id="main-content"'));
+  assert(layout.includes('tabIndex={-1}'));
+  assert(layout.includes('sr-only focus:not-sr-only'));
+  assert(layout.includes('跳转到主要内容'));
+});
+
 test('移动端能力查询与键盘视口契约保持有效', () => {
   const css = fs.readFileSync('src/app/globals.css', 'utf8');
   const layout = fs.readFileSync('src/app/layout.tsx', 'utf8');
