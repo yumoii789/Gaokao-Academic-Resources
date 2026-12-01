@@ -111,6 +111,12 @@ test('PDF镜像失败后显示明确状态并可直接重试', () => {
   assert(source.includes('min-h-[44px]'));
 });
 
+test('AI追问在输入法组合期间不会误发送', () => {
+  const source = fs.readFileSync('src/components/ui/QuestionCard.tsx', 'utf8');
+  assert(source.includes("event.key === 'Enter' && !event.nativeEvent.isComposing"));
+  assert(source.includes('event.preventDefault();'));
+});
+
 test('移动端能力查询与键盘视口契约保持有效', () => {
   const css = fs.readFileSync('src/app/globals.css', 'utf8');
   const layout = fs.readFileSync('src/app/layout.tsx', 'utf8');

@@ -278,7 +278,12 @@ export default function QuestionCard({ question, index, highlighted = false }: {
             value={aiInput}
             aria-label='继续追问本题'
             onChange={event => setAiInput(event.target.value)}
-            onKeyDown={event => { if (event.key === 'Enter') void sendFollowUp(); }}
+            onKeyDown={event => {
+              if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                void sendFollowUp();
+              }
+            }}
             placeholder="继续追问（多轮对话）…"
             className="flex-1 min-w-0 px-3 py-2 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400 bg-white"
           />
