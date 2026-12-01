@@ -80,6 +80,26 @@ test('MyMemory失败后AI备用通道可流式返回完整译文', async () => {
   assert(calls.some((url) => url.includes('text.pollinations.ai/openai')));
 });
 
+test('MyMemory额度警告正文不得作为译文且不计用量', async () => {
+  console.warn = () => {};
+  mockStorage();
+  global.fetch = async (url) => {
+    if (String(url).includes('api.mymemory.translated.net')) {
+      return {
+        ok: true,
+        json: async () => ({
+          responseData: { translatedText: 'MYMEMORY WARNING: YOU USED ALL AVAILABLE FREE TRANSLATIONS FOR TODAY' },
+          responseStatus: 200,
+          quotaFinished: true,
+        }),
+      };
+    }
+    throw new Error('offline');
+  };
+  await assert.rejects(translateWithFallback('hello', 'en2zh'), /翻译服务暂不可用，请稍后重试/);
+  assert.equal(readTranslateUsage(), 0);
+});
+
 test('主通道与AI备用通道均失败时返回统一用户错误且不记用量', async () => {
   console.warn = () => {};
   mockStorage();
