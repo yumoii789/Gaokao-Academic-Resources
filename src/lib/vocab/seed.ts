@@ -300,7 +300,7 @@ let libraryPromise: Promise<VocabWord[]> | null = null;
 
 // 拉取 books.json 清单 → 并行抓各书分片 → 按 headword 合并进 SEED_WORDS 兜底池：
 // fillLevel === 'full' 的书替换同 headword 词条；大小写历史变体保留原 id/word，并以 legacyIds/legacyWords 兼容进度，
-// 其余书追加；重复 headword 保留现有词条并合并 sourceBooks 归属。任何网络/解析失败都回退 SEED_WORDS，页面不空转。
+// 其余书追加；重复 headword 合并 sourceBooks。单书失败仅跳过该书，清单或全部加载失败才回退 SEED_WORDS。
 export function loadVocabLibrary(): Promise<VocabWord[]> {
   if (!libraryPromise) {
     libraryPromise = (async () => {
