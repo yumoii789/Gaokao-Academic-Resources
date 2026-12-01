@@ -76,8 +76,15 @@ export async function fetchModelList(baseUrl: string, apiKey: string, signal?: A
 
 type Usage = { date: string; count: number };
 
+export function localDay(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return String(year) + '-' + month + '-' + day;
+}
+
 function today(): string {
-  return new Date().toISOString().slice(0, 10);
+  return localDay(new Date());
 }
 
 function loadUsage(): Usage {
@@ -85,16 +92,13 @@ function loadUsage(): Usage {
     const raw = window.localStorage.getItem(USAGE_KEY);
     if (raw) {
       const u = JSON.parse(raw) as Usage;
-      if (u.date === today()) return u;
+      if (u.date === today()) {
+        const count = typeof u.count === 'number' && Number.isFinite(u.count) && u.count >= 0 ? Math.floor(u.count) : 0;
+        return { date: u.date, count };
+      }
     }
   } catch { /* 忽略。 */ }
   return { date: today(), count: 0 };
-}
-
-function bumpUsage(): void {
-  try {
-    window.localStorage.setItem(USAGE_KEY, JSON.stringify(loadUsage()));
-  } catch { /* 忽略。 */ }
 }
 
 export function getUsage(): { count: number; maxPerDay: number } {
@@ -116,7 +120,6 @@ export function recordUsage(): void {
   try {
     window.localStorage.setItem(USAGE_KEY, JSON.stringify(u));
   } catch { /* 忽略。 */ }
-  bumpUsage();
 }
 
 /** 本机访客统计：PV + 首次访问 + 访问天数（sessionStorage 去重，刷新不计 PV）。 */
