@@ -21,6 +21,20 @@ test('现在分词与过去式使用正确字段且无双写错误', () => {
   assert.equal(byWord.get('embarrass').forms.past, 'embarrassed');
 });
 
+test('双音节及以上形容词使用more与most而非机械加er', () => {
+  const expected = {
+    absent: 'more absent', anxious: 'more anxious', brilliant: 'more brilliant',
+    cautious: 'more cautious', constant: 'more constant', content: 'more content',
+    curious: 'more curious', current: 'more current',
+  };
+  for (const [name, comparative] of Object.entries(expected)) {
+    const word = byWord.get(name);
+    assert(word, name + ' 应存在于种子词库');
+    assert.equal(word.forms.comparative, comparative, name + ' 比较级');
+    assert.equal(word.forms.superlative, comparative.replace(/^more /, 'most '), name + ' 最高级');
+  }
+});
+
 test('全部种子词形字段符合公开schema', () => {
   const allowed = new Set(['plural', 'past', 'pastParticiple', 'presentParticiple', 'thirdPerson', 'comparative', 'superlative']);
   for (const word of words) {

@@ -187,11 +187,11 @@ function deriveForms(word, pos, formsSourceRef) {
     forms.plural = /(?:s|x|z|ch|sh)$/.test(w) ? w + 'es' : w.endsWith('y') && !/[aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : /f$/.test(w) ? w.slice(0, -1) + 'ves' : /fe$/.test(w) ? w.slice(0, -2) + 'ves' : w + 's';
     formsSourceRef.v = 'rule-morph-v1';
   } else if (isAdj || isAdv) {
-    if ((isAdv || w.endsWith('ly')) && isAdv) { /* -ly 副词: more/most */ }
     const syl = syllables(w);
-    if ((isAdv && w.endsWith('ly')) || syl >= 3) { forms.comparative = 'more ' + w; forms.superlative = 'most ' + w; }
+    if (isAdv && w.endsWith('ly')) { forms.comparative = 'more ' + w; forms.superlative = 'most ' + w; }
     else if (syl === 2 && w.endsWith('y') && !/[aeiou]y$/.test(w)) { forms.comparative = w.slice(0, -1) + 'ier'; forms.superlative = w.slice(0, -1) + 'iest'; }
-    else if (syl <= 2) { forms.comparative = w + (needsDouble(w) ? w.slice(-1) : '') + 'er'; forms.superlative = w + (needsDouble(w) ? w.slice(-1) : '') + 'est'; }
+    else if (syl >= 2) { forms.comparative = 'more ' + w; forms.superlative = 'most ' + w; }
+    else { forms.comparative = w + (needsDouble(w) ? w.slice(-1) : '') + 'er'; forms.superlative = w + (needsDouble(w) ? w.slice(-1) : '') + 'est'; }
     if (Object.keys(forms).length) formsSourceRef.v = 'rule-morph-v1';
   }
   return forms;
