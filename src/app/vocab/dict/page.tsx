@@ -221,7 +221,7 @@ export default function DictPage() {
         <section className="mt-8">
           {results.length > 0 ? (
             <>
-              <h2 className="mb-3 text-sm text-slate-400">
+              <h2 aria-live="polite" aria-atomic="true" className="mb-3 text-sm text-slate-400">
                 {q || filter !== 'all' || book ? `找到 ${results.length} 条` : `全部词条 · ${results.length}`}
               </h2>
               <div className="space-y-5">

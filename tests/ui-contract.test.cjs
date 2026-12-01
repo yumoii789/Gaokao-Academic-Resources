@@ -117,6 +117,12 @@ test('AI追问在输入法组合期间不会误发送', () => {
   assert(source.includes('event.preventDefault();'));
 });
 
+test('词典结果数量变化会礼貌播报且不打断阅读', () => {
+  const source = fs.readFileSync('src/app/vocab/dict/page.tsx', 'utf8');
+  assert(source.includes('aria-live="polite"'));
+  assert(source.includes('aria-atomic="true"'));
+});
+
 test('移动端能力查询与键盘视口契约保持有效', () => {
   const css = fs.readFileSync('src/app/globals.css', 'utf8');
   const layout = fs.readFileSync('src/app/layout.tsx', 'utf8');
