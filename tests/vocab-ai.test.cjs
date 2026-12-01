@@ -52,6 +52,20 @@ test('MyMemory成功时返回译文并累计本日字符', async () => {
   assert.equal(readTranslateUsage(), 5);
 });
 
+test('中译英使用正确langpair并按中文字符计数', async () => {
+  mockStorage();
+  let requestedUrl = '';
+  global.fetch = async (url) => {
+    requestedUrl = String(url);
+    return { ok: true, json: async () => ({ responseData: { translatedText: 'hello' }, responseStatus: 200 }) };
+  };
+  const result = await translateWithFallback('你好', 'zh2en');
+  assert.equal(result.text, 'hello');
+  assert.equal(result.degraded, false);
+  assert(requestedUrl.includes('langpair=zh-CN%7Cen'), requestedUrl);
+  assert.equal(readTranslateUsage(), 2);
+});
+
 test('MyMemory失败后AI备用通道可流式返回完整译文', async () => {
   mockStorage();
   const calls = [];
