@@ -46,10 +46,7 @@ npm run dev       # http://localhost:3000
 运行检查：
 
 ~~~bash
-npm run test:unit
-node scripts/vocab/validate-vocab.mjs
-node scripts/vocab/validate-grammar.mjs
-npx tsc --noEmit --incremental false
+npm run check  # 单元测试 + 词库/语法校验 + TypeScript
 ~~~
 
 静态导出构建需要临时移出 API 路由：
