@@ -8,6 +8,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import QuizCard from '@/components/vocab/QuizCard';
 import QuizSettingsDrawer from '@/components/vocab/QuizSettings';
+import PhoneticText from '@/components/vocab/PhoneticText';
 import { useVocabPool } from '@/lib/vocab/seed';
 import {
   buildQueue,
@@ -431,8 +432,8 @@ export default function LearnPage() {
         </div>
         {currentWord.phoneticUk || currentWord.phoneticUs ? (
           <p className='text-sm text-slate-400 mt-2'>
-            {currentWord.phoneticUk ? <span className='mr-3'>英 {currentWord.phoneticUk}</span> : null}
-            {currentWord.phoneticUs ? <span>美 {currentWord.phoneticUs}</span> : null}
+            {currentWord.phoneticUk ? <PhoneticText kind="uk" value={currentWord.phoneticUk} className="mr-3" /> : null}
+            {currentWord.phoneticUs ? <PhoneticText kind="us" value={currentWord.phoneticUs} /> : null}
           </p>
         ) : null}
       </div>

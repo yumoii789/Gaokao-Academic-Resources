@@ -74,6 +74,16 @@ test('全站提供跳转到主要内容的键盘链接', () => {
   assert(layout.includes('跳转到主要内容'));
 });
 
+test('音标为屏幕阅读器提供英美发音语义', () => {
+  const component = fs.readFileSync('src/components/vocab/PhoneticText.tsx', 'utf8');
+  const dict = fs.readFileSync('src/app/vocab/dict/page.tsx', 'utf8');
+  const learn = fs.readFileSync('src/app/vocab/learn/page.tsx', 'utf8');
+  assert(component.includes('英式音标：') && component.includes('美式音标：'));
+  assert(component.includes('sr-only') && component.includes('aria-hidden="true"'));
+  assert(dict.includes('<PhoneticText kind="us"') && dict.includes('<PhoneticText kind="uk"'));
+  assert(learn.includes('<PhoneticText kind="uk"') && learn.includes('<PhoneticText kind="us"'));
+});
+
 test('移动端能力查询与键盘视口契约保持有效', () => {
   const css = fs.readFileSync('src/app/globals.css', 'utf8');
   const layout = fs.readFileSync('src/app/layout.tsx', 'utf8');

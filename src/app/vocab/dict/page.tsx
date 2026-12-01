@@ -8,6 +8,7 @@ import { useVocabPool } from '@/lib/vocab/seed';
 import { filterWordsByBook, highlightExample, nearWords, vocabBookOptions } from '@/lib/vocab/engine';
 import type { VocabWord, WordForms } from '@/lib/vocab/types';
 import { buildWordTutorPrompt, vocabTutorHref } from '@/lib/vocab/tutor-context';
+import PhoneticText from '@/components/vocab/PhoneticText';
 
 const DIFF_CLASS: Record<number, string> = {
   1: 'bg-emerald-50 text-emerald-600',
@@ -62,8 +63,8 @@ function WordCard({ w }: { w: VocabWord }) {
         <div>
           <h2 className="text-2xl font-bold text-slate-800">{w.word}</h2>
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
-            {w.phoneticUs ? <span>美 /{w.phoneticUs}/</span> : null}
-            {w.phoneticUk ? <span>英 /{w.phoneticUk}/</span> : null}
+            {w.phoneticUs ? <PhoneticText kind="us" value={w.phoneticUs} /> : null}
+            {w.phoneticUk ? <PhoneticText kind="uk" value={w.phoneticUk} /> : null}
             <span className={`rounded-full px-2 py-0.5 text-xs ${DIFF_CLASS[w.difficulty] ?? DIFF_CLASS[2]}`}>
               {DIFF_LABEL[w.difficulty] ?? '进阶'}
             </span>
