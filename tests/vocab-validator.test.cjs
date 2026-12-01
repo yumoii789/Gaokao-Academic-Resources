@@ -29,3 +29,15 @@ test('镜像校验能发现同长度但不同内容的文件', () => {
     fs.rmSync(temp, { recursive: true, force: true });
   }
 });
+
+test('原12道语法题与seed.ts逐字段保持一致', () => {
+  const source = fs.readFileSync('src/lib/vocab/seed.ts', 'utf8');
+  const declaration = source.indexOf('export const GRAMMAR_ITEMS');
+  const start = source.indexOf('[', declaration);
+  const section = source.indexOf('// ===== 分片词库挂载', start);
+  assert(declaration >= 0 && start >= 0 && section > start);
+  const seed = eval('(' + source.slice(start, section).trim().replace(/;$/, '') + ')');
+  const generated = JSON.parse(fs.readFileSync('data/vocab/grammar.gk.json', 'utf8')).items;
+  assert.equal(seed.length, 12);
+  assert.deepEqual(generated.slice(0, 12), seed);
+});
