@@ -131,6 +131,14 @@ test('AI与后台错误使用alert，保存成功使用status', () => {
   assert(admin.includes('role="status"'));
 });
 
+test('全站搜题加载、错误和结果数量具有状态语义', () => {
+  const source = fs.readFileSync('src/components/ui/QuestionBrowser.tsx', 'utf8');
+  assert(source.includes("role='status'"));
+  assert(source.includes("role='alert'"));
+  assert(source.includes("aria-live={view === 'search' ? 'polite' : undefined}"));
+  assert(source.includes("aria-atomic={view === 'search' ? true : undefined}"));
+});
+
 test('移动端能力查询与键盘视口契约保持有效', () => {
   const css = fs.readFileSync('src/app/globals.css', 'utf8');
   const layout = fs.readFileSync('src/app/layout.tsx', 'utf8');
