@@ -157,12 +157,12 @@ const IRREG_VERB = {
 };
 const IRREG_NOUN = { crisis: 'crises' };
 const NO_DOUBLE = new Set(['develop', 'benefit']);
-const FORCE_DOUBLE = new Set(['admit', 'commit']);
+const FORCE_DOUBLE = new Set(['admit', 'commit', 'embarrass']);
 function syllables(w) { return Math.max(1, (w.match(/[aeiouy]+/g) ?? []).length); }
 function needsDouble(w) {
   if (!/[bcdfgklmnprstvwz]$/.test(w) || !/[aeiou][bcdfgklmnprstvwz]$/.test(w)) return false;
   if (FORCE_DOUBLE.has(w)) return true;
-  if (NO_DOUBLE.has(w)) return false;
+  if (NO_DOUBLE.has(w) || syllables(w) > 1) return false;
   const last3 = w.slice(-3);
   if (/^(?:[aeiou]{2}|[aeio]r|[aeio]l)[bcdfgklmnprstvwz]$/.test(last3)) return false;
   return true;
@@ -170,7 +170,7 @@ function needsDouble(w) {
 function deriveForms(word, pos, formsSourceRef) {
   const w = word.toLowerCase();
   const forms = {};
-  if (IRREG_VERB[w]) { forms.past = IRREG_VERB[w].past; forms.pp = IRREG_VERB[w].pp; forms.presentParticiple = w + (needsDouble(w) ? w.slice(-1) : '') + 'ing'; forms.thirdPerson = w + 's'; formsSourceRef.v = 'irregular-table-v1'; return forms; }
+  if (IRREG_VERB[w]) { forms.past = IRREG_VERB[w].past; forms.pastParticiple = IRREG_VERB[w].pp; forms.presentParticiple = w + (needsDouble(w) ? w.slice(-1) : '') + 'ing'; forms.thirdPerson = w + 's'; formsSourceRef.v = 'irregular-table-v1'; return forms; }
   if (IRREG_NOUN[w]) { forms.plural = IRREG_NOUN[w]; formsSourceRef.v = 'irregular-table-v1'; return forms; }
   const isVerb = /^v(?:t|t\.|i|i\.)?$/.test((pos ?? '').replace(/\./g, '')) || /^(v|vt|vi)\./.test(pos ?? '');
   const isNoun = (pos ?? '').startsWith('n');
@@ -180,7 +180,7 @@ function deriveForms(word, pos, formsSourceRef) {
     const base = w;
     forms.thirdPerson = base + (/(?:s|x|z|ch|sh)$/.test(base) ? 'es' : base.endsWith('y') && !/[aeiou]y$/.test(base) ? 'ies' : 's');
     forms.past = base.endsWith('e') ? base + 'd' : needsDouble(base) ? base + base.slice(-1) + 'ed' : base.endsWith('y') && !/[aeiou]y$/.test(base) ? base.slice(0, -1) + 'ied' : base + 'ed';
-    forms.ing = base.endsWith('e') && !base.endsWith('ee') ? base.slice(0, -1) + 'ing' : needsDouble(base) ? base + base.slice(-1) + 'ing' : base + 'ing';
+    forms.presentParticiple = base.endsWith('e') && !base.endsWith('ee') ? base.slice(0, -1) + 'ing' : needsDouble(base) ? base + base.slice(-1) + 'ing' : base + 'ing';
     forms.pastParticiple = forms.past;
     formsSourceRef.v = 'rule-morph-v1';
   } else if (isNoun) {

@@ -95,6 +95,10 @@ if (books) {
         const canInflect = (w.senses ?? []).some(s => !NON_INFLECT.has(s.pos));
         if (canInflect && (!w.forms || !Object.keys(w.forms).length || !w.formsSource)) fail(b.id + ' ' + w.word + ' 种子书缺 forms/formsSource');
         if (w.forms && !w.formsSource) fail(b.id + ' ' + w.word + ' forms 缺 formsSource');
+        const FORM_KEYS = new Set(['plural', 'past', 'pastParticiple', 'presentParticiple', 'thirdPerson', 'comparative', 'superlative']);
+        for (const key of Object.keys(w.forms ?? {})) {
+          if (!FORM_KEYS.has(key)) fail(b.id + ' ' + w.word + ' forms 含非法字段: ' + key);
+        }
       }
       if (b.kind === 'dictionary') {
         if (typeof w.unit !== 'string' || !w.unit) fail(b.id + ' ' + w.word + ' 缺 unit');
