@@ -35,6 +35,14 @@ test('双音节及以上形容词使用more与most而非机械加er', () => {
   }
 });
 
+test('不规则动词bid的三个词形均完整', () => {
+  const bid = byWord.get('bid');
+  assert(bid, 'bid 应存在于种子词库');
+  assert.equal(bid.forms.past, 'bid');
+  assert.equal(bid.forms.pastParticiple, 'bid');
+  assert.equal(bid.forms.presentParticiple, 'bidding');
+});
+
 test('全部种子词形字段符合公开schema', () => {
   const allowed = new Set(['plural', 'past', 'pastParticiple', 'presentParticiple', 'thirdPerson', 'comparative', 'superlative']);
   for (const word of words) {

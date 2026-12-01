@@ -170,7 +170,7 @@ function needsDouble(w) {
 function deriveForms(word, pos, formsSourceRef) {
   const w = word.toLowerCase();
   const forms = {};
-  if (IRREG_VERB[w]) { forms.past = IRREG_VERB[w].past; forms.pastParticiple = IRREG_VERB[w].pp; forms.presentParticiple = w + (needsDouble(w) ? w.slice(-1) : '') + 'ing'; forms.thirdPerson = w + 's'; formsSourceRef.v = 'irregular-table-v1'; return forms; }
+  if (IRREG_VERB[w]) { forms.past = IRREG_VERB[w].past; forms.pastParticiple = IRREG_VERB[w].pastParticiple; forms.presentParticiple = w + (needsDouble(w) ? w.slice(-1) : '') + 'ing'; forms.thirdPerson = w + 's'; formsSourceRef.v = 'irregular-table-v1'; return forms; }
   if (IRREG_NOUN[w]) { forms.plural = IRREG_NOUN[w]; formsSourceRef.v = 'irregular-table-v1'; return forms; }
   const isVerb = /^v(?:t|t\.|i|i\.)?$/.test((pos ?? '').replace(/\./g, '')) || /^(v|vt|vi)\./.test(pos ?? '');
   const isNoun = (pos ?? '').startsWith('n');
