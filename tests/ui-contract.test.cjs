@@ -101,6 +101,16 @@ test('翻译原文与结果均具有正确语言属性', () => {
   assert(source.includes("lang={dir === 'en2zh' ? 'zh-CN' : 'en'}"));
 });
 
+test('PDF镜像失败后显示明确状态并可直接重试', () => {
+  const source = fs.readFileSync('src/components/ui/QuestionBrowser.tsx', 'utf8');
+  assert(source.includes('probeAttempt'));
+  assert(source.includes('[candidates, onResolved, probeAttempt]'));
+  assert(source.includes("role='status'"));
+  assert(source.includes('重新探测镜像'));
+  assert(source.includes("probeState === 'failed'"));
+  assert(source.includes('min-h-[44px]'));
+});
+
 test('移动端能力查询与键盘视口契约保持有效', () => {
   const css = fs.readFileSync('src/app/globals.css', 'utf8');
   const layout = fs.readFileSync('src/app/layout.tsx', 'utf8');

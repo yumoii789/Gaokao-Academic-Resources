@@ -15,6 +15,7 @@ function PdfMirrorFrame({ repository, path, title, onResolved }: {
   const candidates = useMemo(() => pdfMirrorCandidates(repository, path), [repository, path]);
   const [probeState, setProbeState] = useState<'probing' | 'ready' | 'failed'>('probing');
   const [mirrorUrl, setMirrorUrl] = useState('');
+  const [probeAttempt, setProbeAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -35,7 +36,7 @@ function PdfMirrorFrame({ repository, path, title, onResolved }: {
       cancelled = true;
       controller.abort();
     };
-  }, [candidates, onResolved]);
+  }, [candidates, onResolved, probeAttempt]);
 
   if (probeState === 'ready') {
     return (
@@ -48,13 +49,26 @@ function PdfMirrorFrame({ repository, path, title, onResolved }: {
     );
   }
   return (
-    <div className='flex h-[72vh] min-h-[560px] flex-col items-center justify-center bg-slate-100 text-sm text-slate-500'>
-      <div className='mb-3 h-8 w-8 animate-spin rounded-full border-2 border-indigo-200 border-t-indigo-500' />
+    <div role='status' className='flex h-[72vh] min-h-[560px] flex-col items-center justify-center bg-slate-100 text-sm text-slate-500'>
+      {probeState === 'probing' ? (
+        <div className='mb-3 h-8 w-8 animate-spin rounded-full border-2 border-indigo-200 border-t-indigo-500' />
+      ) : (
+        <div aria-hidden='true' className='mb-3 flex h-8 w-8 items-center justify-center rounded-full bg-amber-100 text-lg text-amber-700'>!</div>
+      )}
       <p>
         {probeState === 'probing'
           ? '正在选择可用的镜像源…'
-          : '各镜像源暂时都不可用，可点击上方「打开 PDF」重试，或稍后再试。'}
+          : '各镜像源暂时都不可用，可重新探测，或点击上方「打开 PDF」手动选择来源。'}
       </p>
+      {probeState === 'failed' && (
+        <button
+          type='button'
+          onClick={() => setProbeAttempt(value => value + 1)}
+          className='mt-4 min-h-[44px] rounded-full border border-indigo-200 bg-white px-5 text-sm font-medium text-indigo-600 hover:bg-indigo-50'
+        >
+          重新探测镜像
+        </button>
+      )}
     </div>
   );
 }
