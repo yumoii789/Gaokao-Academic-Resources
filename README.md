@@ -1,5 +1,7 @@
 # 小墨高考
 
+[![CI](https://github.com/yumoii789/Gaokao-Academic-Resources/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/yumoii789/Gaokao-Academic-Resources/actions/workflows/ci.yml)
+
 面向高考学习的静态网站，包含 **普通高考、春季高考、词汇工作室**。线上地址：
 
 https://yumoii789.github.io/Gaokao-Academic-Resources/
