@@ -47,6 +47,13 @@ test('锁定背景后设置面板仍在视口内且自身可滚动', () => {
   assert(source.includes('restoreScroll();'));
 });
 
+test('默认键盘焦点环不覆盖组件自定义focus-visible样式', () => {
+  const css = fs.readFileSync('src/app/globals.css', 'utf8');
+  assert(css.includes(":focus-visible:not([class*='focus-visible:'])"));
+  assert(css.includes('outline: 2px solid #4f46e5'));
+  assert(css.includes('outline-offset: 3px'));
+});
+
 test('移动端能力查询与键盘视口契约保持有效', () => {
   const css = fs.readFileSync('src/app/globals.css', 'utf8');
   const layout = fs.readFileSync('src/app/layout.tsx', 'utf8');

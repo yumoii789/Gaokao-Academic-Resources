@@ -16,6 +16,11 @@ body {
   color: #1a1a1a;
 }
 
+:focus-visible:not([class*='focus-visible:']) {
+  outline: 2px solid #4f46e5;
+  outline-offset: 3px;
+}
+
 .academic-title {
   font-family: var(--font-serif);
   letter-spacing: -0.02em;
