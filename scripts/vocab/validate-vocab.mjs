@@ -119,7 +119,7 @@ if (exists(mirror)) {
   if (a !== m) fail('镜像目录与源目录文件列表不一致');
   else {
     for (const f of fs.readdirSync(dir)) {
-      if (fs.readFileSync(path.join(dir, f)).length !== fs.readFileSync(path.join(mirror, f)).length) fail('镜像内容不一致: ' + f);
+      if (!fs.readFileSync(path.join(dir, f)).equals(fs.readFileSync(path.join(mirror, f)))) fail('镜像内容不一致: ' + f);
     }
   }
 } else fail('镜像目录不存在: ' + mirror);
