@@ -115,6 +115,33 @@ test('无效自定义服务不会抢占内置通道', async () => {
   assert(!calls.some((url) => url.includes('api.example.com/chat/completions')));
 });
 
+test('合法BYOK配置使用自定义端点与Bearer鉴权', async () => {
+  const storage = mockStorage();
+  storage.set('xiaomo-ai-config-v1', JSON.stringify({
+    customProvider: { baseUrl: 'https://api.example.com/v1', models: ['a'], selectedModel: 'a', apiKey: 'secret' },
+  }));
+  assert.equal(isUsableCustomProvider(loadAiConfig().customProvider), true);
+  const calls = [];
+  global.fetch = async (url, init) => {
+    calls.push({ url: String(url), init });
+    const chunks = ['data: {"choices":[{"delta":{"content":"ok"}}]}\n\ndata: [DONE]\n\n'];
+    let read = false;
+    return {
+      ok: true,
+      body: { getReader: () => ({
+        read: async () => read ? { done: true, value: undefined } : (read = true, { done: false, value: new TextEncoder().encode(chunks[0]) }),
+      }) },
+    };
+  };
+  const text = await streamTutor([{ role: 'user', content: 'hello' }], () => {}, new AbortController().signal);
+  assert.equal(text, 'ok');
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, 'https://api.example.com/v1/chat/completions');
+  assert.equal(calls[0].init.headers.Authorization, 'Bearer secret');
+  assert.equal(JSON.parse(calls[0].init.body).model, 'a');
+  assert(!calls[0].url.includes('pollinations.ai'));
+});
+
 test('成功调用累加一次，跨日期旧计数自动归零', () => {
   mockStorage().set(USAGE_KEY, JSON.stringify({ date: '2000-01-01', count: 99 }));
   recordUsage();
