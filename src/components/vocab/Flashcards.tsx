@@ -117,6 +117,30 @@ export default function Flashcards({ onBack }: { onBack: () => void }) {
     [filtered.length]
   );
 
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        go(1);
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        go(-1);
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        setIsFlipped(false);
+        setCurrentIndex(0);
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        setIsFlipped(false);
+        setCurrentIndex(Math.max(0, filtered.length - 1));
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [go, filtered.length]);
+
   // 数据驱动的难度统计（全量视角）
   const diffStats = useMemo(() => {
     const levels = Array.from(new Set(words.map((w) => w.difficulty))).sort((a, b) => a - b);

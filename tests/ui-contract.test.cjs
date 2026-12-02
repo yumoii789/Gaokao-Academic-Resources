@@ -153,6 +153,18 @@ test('后台模型选择使用带标题的原生单选组', () => {
   assert(source.includes('</fieldset>'));
 });
 
+test('闪卡支持方向键与首末跳转且避开输入控件', () => {
+  const source = fs.readFileSync('src/components/vocab/Flashcards.tsx', 'utf8');
+  assert(source.includes("event.key === 'ArrowRight'"));
+  assert(source.includes("event.key === 'ArrowLeft'"));
+  assert(source.includes("event.key === 'Home'"));
+  assert(source.includes("event.key === 'End'"));
+  assert(source.includes("target.tagName === 'INPUT'"));
+  assert(source.includes("target.tagName === 'TEXTAREA'"));
+  assert(source.includes("target.tagName === 'SELECT'"));
+  assert(source.includes('target.isContentEditable'));
+});
+
 test('移动端能力查询与键盘视口契约保持有效', () => {
   const css = fs.readFileSync('src/app/globals.css', 'utf8');
   const layout = fs.readFileSync('src/app/layout.tsx', 'utf8');
