@@ -10,7 +10,7 @@
 - books.json — 全局清单：schemaVersion、generator、sourceStats（源数据行数指纹）、difficultyMapping、每本书的 id/kind/fillLevel/missingFields/wordCount/chunkFiles/stats。
 - index.<slug>.json — 每本书的轻量索引：id/word/difficulty + count/chunkCount/chunkFiles。
 - words.<slug>.NNN.json — 词条分片，≤500 词/片；首片 001。
-- grammar.gk.json — 语法完形题库，36 题；原 12 题 ID 保留，静态加载失败时回退 seed.ts 的 12 题。
+- grammar.gk.json — 语法完形题库，36 题；原 12 题 ID 保留，联网与缓存均失败时回退 seed.ts 的 12 题。
 - LICENSE（Apache-2.0 原文随数据分发）+ NOTICE.md。
 
 书：gk-core-140（种子 140 词，1 片，147 KB）、gk688（高考历年真题核心高频688，689 唯一词 / 2 片，372 KB）、gk-outline-2528（突破高考大纲词汇，2,527 唯一词 / 6 片）。三书与 140 词运行时兜底按小写 headword 合并后为 2,768 个唯一词。

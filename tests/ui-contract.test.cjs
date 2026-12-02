@@ -190,6 +190,13 @@ test('搜题支持离线缓存提示与在线重试', () => {
   assert(source.includes('重试在线索引'));
 });
 
+test('语法题库复用词库JSON缓存', () => {
+  const source = fs.readFileSync('src/lib/vocab/grammar.ts', 'utf8');
+  assert(source.includes("import { fetchVocabJson } from './json-cache'"));
+  assert(source.includes('fetchVocabJson<{ items?: unknown }>(GRAMMAR_DATA_URL)'));
+  assert(!source.includes('await fetch(GRAMMAR_DATA_URL)'));
+});
+
 test('移动端能力查询与键盘视口契约保持有效', () => {
   const css = fs.readFileSync('src/app/globals.css', 'utf8');
   const layout = fs.readFileSync('src/app/layout.tsx', 'utf8');

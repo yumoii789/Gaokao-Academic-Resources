@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { GRAMMAR_ITEMS } from './seed';
 import type { GrammarItem } from './types';
+import { fetchVocabJson } from './json-cache';
 
 const GRAMMAR_DATA_URL = '/Gaokao-Academic-Resources/data/vocab/grammar.gk.json';
 let grammarPromise: Promise<GrammarItem[]> | null = null;
@@ -35,9 +36,7 @@ export function loadGrammarItems(): Promise<GrammarItem[]> {
   if (!grammarPromise) {
     grammarPromise = (async () => {
       try {
-        const response = await fetch(GRAMMAR_DATA_URL);
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        const data = (await response.json()) as { items?: unknown };
+        const data = await fetchVocabJson<{ items?: unknown }>(GRAMMAR_DATA_URL);
         if (!Array.isArray(data.items)) throw new Error('invalid grammar items');
         const byId = new Map(GRAMMAR_ITEMS.map((item) => [item.id, item]));
         for (const raw of data.items) {
