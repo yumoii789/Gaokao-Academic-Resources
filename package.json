@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "test:unit": "node --test tests/vocab-engine.test.cjs tests/pdf-mirror.test.cjs tests/search-index-cache.test.cjs tests/search-version.test.cjs tests/tutor-context.test.cjs tests/vocab-store.test.cjs tests/ui-contract.test.cjs tests/focus.test.cjs tests/body-scroll-lock.test.cjs tests/vocab-forms.test.cjs tests/vocab-ai.test.cjs tests/vocab-validator.test.cjs tests/ai-config.test.cjs",
-    "check": "npm run test:unit && node scripts/search/write-search-version.mjs --check && node scripts/vocab/validate-vocab.mjs && node scripts/vocab/validate-grammar.mjs && npx tsc --noEmit --incremental false"
+    "check": "npm run test:unit && node scripts/search/write-search-version.mjs --check && node scripts/vocab/validate-vocab.mjs && node scripts/vocab/validate-grammar.mjs && npx tsc --noEmit --incremental false",
+    "search:version": "node scripts/search/write-search-version.mjs"
   },
   "dependencies": {
     "katex": "^0.19.1",
