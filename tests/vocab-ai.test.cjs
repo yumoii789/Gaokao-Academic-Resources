@@ -50,6 +50,17 @@ test('零轮次与负数轮次仅保留system而不会带出历史', () => {
   assert.deepEqual(trimChatHistory(messages, -2), [{ role: 'system', content: '规则' }]);
 });
 
+test('NaN轮次回退默认10轮而不是带出全部历史', () => {
+  const messages = [
+    { role: 'system', content: '规则' },
+    ...Array.from({ length: 30 }, (_, index) => ({ role: 'user', content: 'm' + index })),
+  ];
+  const trimmed = trimChatHistory(messages, Number.NaN);
+  assert.equal(trimmed.length, 21);
+  assert.equal(trimmed[0].content, '规则');
+  assert.equal(trimmed[1].content, 'm10');
+});
+
 test('MyMemory成功时返回译文并累计本日字符', async () => {
   mockStorage();
   global.fetch = async (url) => {

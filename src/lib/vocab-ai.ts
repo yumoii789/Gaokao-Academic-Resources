@@ -28,7 +28,8 @@ export interface VocabChatMessage {
 export function trimChatHistory(messages: VocabChatMessage[], maxRounds = 10): VocabChatMessage[] {
   const system = messages.filter((m) => m.role === 'system');
   const rest = messages.filter((m) => m.role !== 'system' && m.content.trim() !== '');
-  const count = Math.max(0, Math.floor(maxRounds) * 2);
+  const rounds = Number.isFinite(maxRounds) ? maxRounds : 10;
+  const count = Math.max(0, Math.floor(rounds) * 2);
   return [...system, ...(count === 0 ? [] : rest.slice(-count))];
 }
 
