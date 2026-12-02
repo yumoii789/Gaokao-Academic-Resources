@@ -6,6 +6,7 @@
 
 - data/vocab/ 与 public/data/vocab/ 内容逐字节一致（构建时镜像，前者供脚本/适配器，后者供静态 fetch）。
 - 运行时使用 Promise.allSettled 加载各词书：单书或分片失败仅跳过该项，成功词书继续按顺序合并；清单获取失败或全部加载失败时才回退到 140 词兜底池。
+- 成功加载的词库 JSON 会写入 Cache Storage；网络失败时优先读取缓存，缓存也没有时才执行上述跳过或回退，AbortError 不会被旧缓存吞掉。
 - books.json — 全局清单：schemaVersion、generator、sourceStats（源数据行数指纹）、difficultyMapping、每本书的 id/kind/fillLevel/missingFields/wordCount/chunkFiles/stats。
 - index.<slug>.json — 每本书的轻量索引：id/word/difficulty + count/chunkCount/chunkFiles。
 - words.<slug>.NNN.json — 词条分片，≤500 词/片；首片 001。

@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import mockData from '@data/mock_data.json';
 import type { GrammarItem, Sense, VocabWord, WordForms } from './types';
 import { fulfilledValues, mergeVocabWord } from './engine';
+import { fetchVocabJson as fetchJson } from './json-cache';
 
 interface RawWord {
   word?: string;
@@ -288,12 +289,6 @@ function normalizeShardWord(raw: unknown, fallbackBook: string): VocabWord | nul
     grammar: typeof raw.grammar === 'string' ? raw.grammar : '',
     forms: isRecord(raw.forms) ? (raw.forms as WordForms) : {},
   };
-}
-
-async function fetchJson(url: string): Promise<unknown> {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`HTTP ${res.status} ${url}`);
-  return res.json();
 }
 
 let libraryPromise: Promise<VocabWord[]> | null = null;

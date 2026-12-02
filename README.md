@@ -69,7 +69,7 @@ STATIC_EXPORT=1 npm run build
 - public/data/search-index-version.json：索引内容的 SHA-256 版本文件。前端先校验版本，再优先复用内存或 Cache Storage；版本变化才重新下载大索引，缓存不可用时自动回退网络。在线校验失败但存在有效本地缓存时显示“离线缓存”，可点击“重试在线索引”。
 - 索引更新后运行 `npm run search:version` 同步版本文件；CI 会用 `--check` 防止索引与版本不一致。
 - 缓存加载、损坏回源和离线行为详见 `docs/search-index-cache.md`。
-- data/vocab/ 与 public/data/vocab/：词书清单、索引、分片、语法题库、LICENSE 与 NOTICE。
+- data/vocab/ 与 public/data/vocab/：词书清单、索引、分片、语法题库、LICENSE 与 NOTICE。成功加载的词库 JSON 会写入本机缓存，网络失败时优先读缓存；缓存也没有时才保留原有部分失败或 140 词兜底。
 - data/mock_data.json：早期种子及离线兜底数据，**不是当前完整题库**。
 - src/types.ts：题目与试卷类型定义。
 
