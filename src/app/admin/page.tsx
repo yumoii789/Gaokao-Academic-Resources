@@ -301,7 +301,8 @@ export default function AdminPage() {
               {modelError && <p role="alert" className="text-sm text-red-600">{modelError}</p>}
 
               {config.customProvider && config.customProvider.models.length > 0 && (
-                <div className="max-h-44 overflow-y-auto rounded-lg border border-slate-100 divide-y divide-slate-50">
+                <fieldset className="max-h-44 overflow-y-auto rounded-lg border border-slate-100 divide-y divide-slate-50">
+                  <legend className="sr-only">选择默认模型</legend>
                   {config.customProvider.models.map(model => (
                     <label key={model} className="flex items-center gap-3 px-3 py-2 text-sm cursor-pointer hover:bg-slate-50">
                       <input
@@ -320,7 +321,7 @@ export default function AdminPage() {
                       </button>
                     </label>
                   ))}
-                </div>
+                </fieldset>
               )}
 
               <label className="flex items-start gap-2 text-sm text-slate-600">

@@ -145,6 +145,14 @@ test('后台模型删除按钮提供模型名与扩大命中区', () => {
   assert(source.includes('before:-inset-y-2'));
 });
 
+test('后台模型选择使用带标题的原生单选组', () => {
+  const source = fs.readFileSync('src/app/admin/page.tsx', 'utf8');
+  assert(source.includes('<fieldset'));
+  assert(source.includes('<legend className="sr-only">选择默认模型</legend>'));
+  assert(source.includes('name="selected-model"'));
+  assert(source.includes('</fieldset>'));
+});
+
 test('移动端能力查询与键盘视口契约保持有效', () => {
   const css = fs.readFileSync('src/app/globals.css', 'utf8');
   const layout = fs.readFileSync('src/app/layout.tsx', 'utf8');
