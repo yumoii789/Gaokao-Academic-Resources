@@ -170,6 +170,13 @@ test('闪卡快捷键在导航区可被发现', () => {
   assert(source.includes('←/→ 切换 · Home/End 首末词 · Enter/Space 翻卡'));
 });
 
+test('闪卡位置变化具有完整可访问播报', () => {
+  const source = fs.readFileSync('src/components/vocab/Flashcards.tsx', 'utf8');
+  assert(source.includes("aria-live='polite'"));
+  assert(source.includes("aria-atomic='true'"));
+  assert(source.includes("aria-label={'第 ' + (safeIndex + 1) + ' 词，共 ' + filtered.length + ' 词'}"));
+});
+
 test('移动端能力查询与键盘视口契约保持有效', () => {
   const css = fs.readFileSync('src/app/globals.css', 'utf8');
   const layout = fs.readFileSync('src/app/layout.tsx', 'utf8');

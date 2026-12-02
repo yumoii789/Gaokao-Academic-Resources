@@ -339,7 +339,14 @@ export default function Flashcards({ onBack }: { onBack: () => void }) {
                 onClick={() => go(-1)}
                 className='px-6 py-2 rounded-full border border-amber-200 text-amber-700 hover:bg-amber-50 transition-all'
               >上一个</button>
-              <span className='text-sm font-mono text-slate-400'>{safeIndex + 1} / {filtered.length}</span>
+              <span
+              aria-live='polite'
+              aria-atomic='true'
+              aria-label={'第 ' + (safeIndex + 1) + ' 词，共 ' + filtered.length + ' 词'}
+              className='text-sm font-mono text-slate-400'
+            >
+              {safeIndex + 1} / {filtered.length}
+            </span>
               <button
                 onClick={() => go(1)}
                 className='px-6 py-2 rounded-full bg-amber-600 text-white hover:bg-amber-700 transition-all shadow-lg shadow-amber-200'
