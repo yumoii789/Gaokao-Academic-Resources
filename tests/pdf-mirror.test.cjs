@@ -3,7 +3,8 @@ const assert = require('node:assert/strict');
 const { loadTs } = require('../scripts/test/load-ts.cjs');
 const { pdfMirrorCandidates, probeFirstMirror } = loadTs('src/lib/pdf-mirror.ts');
 
-afterEach(() => { delete global.fetch; });
+const originalFetch = global.fetch;
+afterEach(() => { global.fetch = originalFetch; });
 
 function makeResponse(ok, content = '%PDF', contentType = 'application/pdf') {
   const bytes = new TextEncoder().encode(content);
