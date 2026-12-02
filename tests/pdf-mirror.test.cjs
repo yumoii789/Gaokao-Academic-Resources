@@ -3,6 +3,20 @@ const assert = require('node:assert/strict');
 const { loadTs } = require('../scripts/test/load-ts.cjs');
 const { pdfMirrorCandidates, probeFirstMirror } = loadTs('src/lib/pdf-mirror.ts');
 
+function makeResponse(ok, content = '%PDF', contentType = 'application/pdf') {
+  const bytes = new TextEncoder().encode(content);
+  return {
+    ok,
+    headers: { get: () => contentType },
+    body: {
+      getReader: () => ({
+        read: async () => ({ done: false, value: bytes }),
+        cancel: async () => undefined,
+      }),
+    },
+  };
+}
+
 function mockNetwork(behavior) {
   const calls = [];
   const signals = new Map();
@@ -21,7 +35,7 @@ function mockNetwork(behavior) {
     const result = behavior(url, init);
     timer = setTimeout(() => {
       init.signal?.removeEventListener('abort', onAbort);
-      resolve({ ok: result.ok });
+      resolve(makeResponse(result.ok, result.body, result.contentType));
     }, result.delay);
   });
   return { calls, signals };
@@ -54,4 +68,12 @@ test('全失败、空候选与外部取消均安全返回', async () => {
   assert.equal(await pending, null);
   assert(signals.get('https://hang.one').aborted);
   assert(signals.get('https://hang.two').aborted);
+});
+
+test('HTTP 200的HTML错误页不会被当成PDF', async () => {
+  global.fetch = async (url) => url.includes('bad.example')
+    ? makeResponse(true, '<html>error</html>', 'text/html')
+    : makeResponse(true, '%PDF', 'application/pdf');
+  const winner = await probeFirstMirror(['https://bad.example', 'https://good.example']);
+  assert.equal(winner, 'https://good.example');
 });

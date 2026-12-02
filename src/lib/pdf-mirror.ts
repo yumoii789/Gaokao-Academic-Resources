@@ -18,9 +18,17 @@ async function probeMirror(url: string, parentSignal?: AbortSignal): Promise<boo
   const timer = setTimeout(abort, 6000);
   try {
     const head = await fetch(url, { method: 'HEAD', signal: controller.signal });
-    if (head.ok) return true;
+    if (head.ok && head.headers.get('content-type')?.toLowerCase().includes('application/pdf')) return true;
     const ranged = await fetch(url, { headers: { Range: 'bytes=0-255' }, signal: controller.signal });
-    return ranged.ok;
+    if (!ranged.ok || !ranged.body) return false;
+    const reader = ranged.body.getReader();
+    try {
+      const { value } = await reader.read();
+      if (!value || value.length < 4) return false;
+      return String.fromCharCode(value[0], value[1], value[2], value[3]) === '%PDF';
+    } finally {
+      await reader.cancel().catch(() => undefined);
+    }
   } catch {
     return false;
   } finally {
