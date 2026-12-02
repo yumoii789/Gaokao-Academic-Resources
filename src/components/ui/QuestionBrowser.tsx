@@ -140,7 +140,7 @@ export default function QuestionBrowser({
     let cancelled = false;
     const controller = new AbortController();
     setSearchStatus('loading');
-    loadSearchIndexWithCache<SearchIndex>(controller.signal)
+    loadSearchIndexWithCache<SearchIndex>(controller.signal, undefined, isSearchIndexPayload)
       .then(data => {
         if (cancelled) return;
         if (!isSearchIndexPayload(data)) {

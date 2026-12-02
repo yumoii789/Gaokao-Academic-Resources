@@ -57,7 +57,7 @@ async function openCache(storage?: CacheStorage): Promise<Cache | null> {
   }
 }
 
-export async function loadSearchIndexWithCache<T>(signal?: AbortSignal, storage?: CacheStorage): Promise<T> {
+export async function loadSearchIndexWithCache<T>(signal?: AbortSignal, storage?: CacheStorage, validate?: (data: unknown) => boolean): Promise<T> {
   const version = await readVersion(signal);
   if (memoryVersion === version && memoryData !== null) return memoryData as T;
   const cache = await openCache(storage);
@@ -66,16 +66,21 @@ export async function loadSearchIndexWithCache<T>(signal?: AbortSignal, storage?
       const cached = await cache.match(SEARCH_INDEX_URL);
       if (cached && cached.headers.get(VERSION_HEADER) === version) {
         const data = await cached.json() as T;
-        memoryVersion = version;
-        memoryData = data;
-        return data;
+        if (!validate || validate(data)) {
+          memoryVersion = version;
+          memoryData = data;
+          return data;
+        }
+        await cache.delete(SEARCH_INDEX_URL);
+      } else if (cached) {
+        await cache.delete(SEARCH_INDEX_URL);
       }
-      if (cached) await cache.delete(SEARCH_INDEX_URL);
     } catch {
       // Cache API 失败时继续走网络，不能阻断搜题。
     }
   }
   const data = await fetchJson<T>(SEARCH_INDEX_URL, signal);
+  if (validate && !validate(data)) throw new Error('索引内容格式无效');
   memoryVersion = version;
   memoryData = data;
   if (cache) {

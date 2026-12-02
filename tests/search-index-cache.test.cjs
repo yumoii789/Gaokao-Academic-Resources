@@ -70,6 +70,22 @@ test('相同版本的Cache Storage命中不下载大索引', async () => {
   assert.equal(calls.filter((call) => call.url === SEARCH_INDEX_URL).length, 0);
 });
 
+test('结构损坏的缓存会删除并回源，坏网络数据不会写入缓存', async () => {
+  const { store, storage } = memoryStorage();
+  store.set(SEARCH_INDEX_URL, new Response(JSON.stringify({ papers: 'bad', items: [] }), {
+    headers: { 'x-search-index-version': VERSION },
+  }));
+  mockNetwork({ data: { papers: [], items: [] } });
+  const data = await loadSearchIndexWithCache(undefined, storage, isSearchIndexPayload);
+  assert.deepEqual(data, { papers: [], items: [] });
+  assert(store.get(SEARCH_INDEX_URL));
+  clearSearchIndexMemoryCache();
+  await assert.rejects(
+    loadSearchIndexWithCache(undefined, undefined, () => false),
+    /索引内容格式无效/,
+  );
+});
+
 test('版本变化会丢弃旧缓存并写入新版本', async () => {
   const { store, storage } = memoryStorage();
   store.set(SEARCH_INDEX_URL, new Response(JSON.stringify({ value: 'old' }), {
