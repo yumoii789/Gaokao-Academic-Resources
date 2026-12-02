@@ -2,7 +2,7 @@ const { test, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const { loadTs } = require('../scripts/test/load-ts.cjs');
 const {
-  DEFAULT_CONFIG, localDay, getUsage, checkRateLimit, recordUsage,
+  DEFAULT_CONFIG, loadAiConfig, localDay, getUsage, checkRateLimit, recordUsage,
   saveAiConfig, trackVisit, getVisitStats, resetVisitStats,
 } = loadTs('src/lib/ai-config.ts');
 
@@ -44,6 +44,33 @@ test('损坏计数被清洗且不能绕过本机限流', () => {
   mockStorage().set(USAGE_KEY, JSON.stringify({ date: localDay(new Date()), count: 1 }));
   saveAiConfig({ ...DEFAULT_CONFIG, maxPerDay: 1 });
   assert.throws(() => checkRateLimit(), /已达上限/);
+});
+
+test('损坏自定义provider被规范化且不会传播异常models', () => {
+  mockStorage().set('xiaomo-ai-config-v1', JSON.stringify({
+    customProvider: { baseUrl: ' https://api.example.com ', models: 'bad', selectedModel: 'missing', apiKey: 123 },
+    includeImages: 'yes', maxPerDay: null,
+  }));
+  const config = loadAiConfig();
+  assert.equal(config.includeImages, false);
+  assert.equal(config.maxPerDay, 50);
+  assert.equal(config.customProvider.baseUrl, 'https://api.example.com');
+  assert.equal(config.customProvider.apiKey, '');
+  assert.deepEqual(config.customProvider.models, []);
+  assert.equal(config.customProvider.selectedModel, '');
+});
+
+test('模型列表过滤重复无效项并回退选中模型', () => {
+  mockStorage().set('xiaomo-ai-config-v1', JSON.stringify({
+    customProvider: { baseUrl: 'https://api.example.com', models: ['a', 'a', 1, 'b'], selectedModel: 'missing', apiKey: 'secret' },
+    includeImages: true, maxPerDay: 10.9,
+  }));
+  const config = loadAiConfig();
+  assert.deepEqual(config.customProvider.models, ['a', 'b']);
+  assert.equal(config.customProvider.selectedModel, 'a');
+  assert.equal(config.customProvider.apiKey, 'secret');
+  assert.equal(config.includeImages, true);
+  assert.equal(config.maxPerDay, 10);
 });
 
 test('成功调用累加一次，跨日期旧计数自动归零', () => {

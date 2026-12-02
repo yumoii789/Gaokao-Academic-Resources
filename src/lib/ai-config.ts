@@ -37,6 +37,24 @@ export const DEFAULT_CONFIG: AiConfig = {
   maxPerDay: 50,
 };
 
+function normalizeProvider(value: unknown): AiProviderConfig | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const provider = value as Partial<AiProviderConfig>;
+  const models = Array.isArray(provider.models)
+    ? Array.from(new Set(provider.models.filter((model): model is string => typeof model === 'string' && model.trim().length > 0).map(model => model.trim())))
+    : [];
+  const selected = typeof provider.selectedModel === 'string' ? provider.selectedModel.trim() : '';
+  return {
+    id: typeof provider.id === 'string' && provider.id.trim() ? provider.id : 'custom',
+    name: typeof provider.name === 'string' && provider.name.trim() ? provider.name : '自定义服务',
+    baseUrl: typeof provider.baseUrl === 'string' ? provider.baseUrl.trim() : '',
+    apiKey: typeof provider.apiKey === 'string' ? provider.apiKey : '',
+    models,
+    selectedModel: models.includes(selected) ? selected : (models[0] ?? ''),
+    builtIn: false,
+  };
+}
+
 export function loadAiConfig(): AiConfig {
   if (typeof window === 'undefined') return DEFAULT_CONFIG;
   try {
@@ -44,9 +62,9 @@ export function loadAiConfig(): AiConfig {
     if (!raw) return { ...DEFAULT_CONFIG };
     const parsed = JSON.parse(raw) as Partial<AiConfig>;
     return {
-      customProvider: parsed.customProvider ?? null,
-      includeImages: parsed.includeImages ?? false,
-      maxPerDay: typeof parsed.maxPerDay === 'number' && parsed.maxPerDay > 0 ? parsed.maxPerDay : 50,
+      customProvider: normalizeProvider(parsed.customProvider),
+      includeImages: parsed.includeImages === true,
+      maxPerDay: typeof parsed.maxPerDay === 'number' && Number.isFinite(parsed.maxPerDay) && parsed.maxPerDay > 0 ? Math.floor(parsed.maxPerDay) : 50,
     };
   } catch {
     return { ...DEFAULT_CONFIG };
