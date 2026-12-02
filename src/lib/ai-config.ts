@@ -67,6 +67,10 @@ function normalizeProvider(value: unknown): AiProviderConfig | null {
   };
 }
 
+export function isUsableCustomProvider(provider: AiProviderConfig | null): provider is AiProviderConfig {
+  return !!provider && !!provider.baseUrl && !!provider.selectedModel && provider.models.includes(provider.selectedModel);
+}
+
 export function loadAiConfig(): AiConfig {
   if (typeof window === 'undefined') return DEFAULT_CONFIG;
   try {

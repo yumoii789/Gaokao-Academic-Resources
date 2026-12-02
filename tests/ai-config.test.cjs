@@ -2,9 +2,10 @@ const { test, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const { loadTs } = require('../scripts/test/load-ts.cjs');
 const {
-  DEFAULT_CONFIG, loadAiConfig, localDay, getUsage, checkRateLimit, recordUsage,
+  DEFAULT_CONFIG, loadAiConfig, isUsableCustomProvider, localDay, getUsage, checkRateLimit, recordUsage,
   saveAiConfig, trackVisit, getVisitStats, resetVisitStats,
 } = loadTs('src/lib/ai-config.ts');
+const { streamTutor } = loadTs('src/lib/ai.ts');
 
 const USAGE_KEY = 'xiaomo-ai-usage-v1';
 const VISIT_KEY = 'xiaomo-visit-stats-v1';
@@ -29,6 +30,7 @@ afterEach(() => {
   delete global.window;
   delete global.localStorage;
   delete global.sessionStorage;
+  delete global.fetch;
 });
 
 test('本机日期按本地日界而非UTC计算', () => {
@@ -86,6 +88,31 @@ test('baseUrl仅允许HTTPS或本机HTTP以阻止密钥明文外发', () => {
     mockStorage().set('xiaomo-ai-config-v1', JSON.stringify({ customProvider: { baseUrl, models: ['a'] } }));
     assert.equal(loadAiConfig().customProvider.baseUrl, expected, baseUrl);
   }
+});
+
+test('无效自定义服务不会抢占内置通道', async () => {
+  const storage = mockStorage();
+  storage.set('xiaomo-ai-config-v1', JSON.stringify({
+    customProvider: { baseUrl: 'http://api.example.com', models: ['a'], selectedModel: 'a', apiKey: 'secret' },
+  }));
+  const config = loadAiConfig();
+  assert.equal(isUsableCustomProvider(config.customProvider), false);
+  const calls = [];
+  global.fetch = async (url) => {
+    calls.push(String(url));
+    const chunks = ['data: {"choices":[{"delta":{"content":"ok"}}]}\n\ndata: [DONE]\n\n'];
+    let read = false;
+    return {
+      ok: true,
+      body: { getReader: () => ({
+        read: async () => read ? { done: true, value: undefined } : (read = true, { done: false, value: new TextEncoder().encode(chunks[0]) }),
+      }) },
+    };
+  };
+  const text = await streamTutor([{ role: 'user', content: 'hello' }], () => {}, new AbortController().signal);
+  assert.equal(text, 'ok');
+  assert(calls.some((url) => url.includes('text.pollinations.ai/openai')));
+  assert(!calls.some((url) => url.includes('api.example.com/chat/completions')));
 });
 
 test('成功调用累加一次，跨日期旧计数自动归零', () => {

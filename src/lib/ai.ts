@@ -1,6 +1,7 @@
 import {
   BUILTIN_PROVIDER,
   checkRateLimit,
+  isUsableCustomProvider,
   loadAiConfig,
   recordUsage,
   type AiProviderConfig,
@@ -15,8 +16,8 @@ export type TutorContent = string | TutorContentPart[];
 export type TutorMessage = { role: 'system' | 'user' | 'assistant'; content: TutorContent };
 
 function resolveProvider(): AiProviderConfig {
-  const config = loadAiConfig();
-  return config.customProvider ?? BUILTIN_PROVIDER;
+  const custom = loadAiConfig().customProvider;
+  return isUsableCustomProvider(custom) ? custom : BUILTIN_PROVIDER;
 }
 
 async function chatStream(
