@@ -3,6 +3,27 @@ export const SEARCH_INDEX_VERSION_URL = '/Gaokao-Academic-Resources/data/search-
 export const SEARCH_INDEX_CACHE_NAME = 'gaokao-search-index-v1';
 const VERSION_HEADER = 'x-search-index-version';
 
+export type SearchIndexPayload = {
+  papers: { id: string; name: string; year: number; subject: string; track: string }[];
+  items: [number, string, number, string][];
+};
+
+export function isSearchIndexPayload(value: unknown): value is SearchIndexPayload {
+  if (!value || typeof value !== 'object') return false;
+  const data = value as Partial<SearchIndexPayload>;
+  return Array.isArray(data.papers) && data.papers.every((paper) =>
+    !!paper && typeof paper === 'object' &&
+    typeof paper.id === 'string' && typeof paper.name === 'string' &&
+    typeof paper.year === 'number' && Number.isFinite(paper.year) &&
+    typeof paper.subject === 'string' && typeof paper.track === 'string'
+  ) && Array.isArray(data.items) && data.items.every((item) =>
+    Array.isArray(item) && item.length === 4 &&
+    typeof item[0] === 'number' && Number.isFinite(item[0]) &&
+    typeof item[1] === 'string' && typeof item[2] === 'number' &&
+    Number.isFinite(item[2]) && typeof item[3] === 'string'
+  );
+}
+
 type VersionManifest = { schemaVersion: number; sha256: string; bytes: number };
 let memoryVersion: string | null = null;
 let memoryData: unknown = null;

@@ -5,7 +5,7 @@ import type { Paper, Question } from '@/types';
 import QuestionCard from './QuestionCard';
 import StructuredPaper from './StructuredPaper';
 import { encodePath, pdfMirrorCandidates, probeFirstMirror } from '@/lib/pdf-mirror';
-import { loadSearchIndexWithCache } from '@/lib/search-index-cache';
+import { isSearchIndexPayload, loadSearchIndexWithCache } from '@/lib/search-index-cache';
 
 function PdfMirrorFrame({ repository, path, title, onResolved }: {
   repository: string;
@@ -143,6 +143,10 @@ export default function QuestionBrowser({
     loadSearchIndexWithCache<SearchIndex>(controller.signal)
       .then(data => {
         if (cancelled) return;
+        if (!isSearchIndexPayload(data)) {
+          setSearchStatus('error');
+          return;
+        }
         setSearchData(data);
         setSearchStatus('ready');
       })

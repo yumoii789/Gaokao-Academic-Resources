@@ -2,7 +2,7 @@ const { test, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const { loadTs } = require('../scripts/test/load-ts.cjs');
 const {
-  loadSearchIndexWithCache, clearSearchIndexMemoryCache,
+  loadSearchIndexWithCache, clearSearchIndexMemoryCache, isSearchIndexPayload,
   SEARCH_INDEX_URL, SEARCH_INDEX_VERSION_URL,
 } = loadTs('src/lib/search-index-cache.ts');
 
@@ -39,6 +39,13 @@ function memoryStorage() {
   };
   return { store, storage: { open: async () => cache } };
 }
+
+test('索引结构守卫拒绝不完整或错误字段', () => {
+  assert.equal(isSearchIndexPayload({ papers: [], items: [] }), true);
+  assert.equal(isSearchIndexPayload({ papers: 'bad', items: [] }), false);
+  assert.equal(isSearchIndexPayload({ papers: [], items: [['bad']] }), false);
+  assert.equal(isSearchIndexPayload({ papers: [{ id: 1 }], items: [] }), false);
+});
 
 test('无Cache API时重复加载只下载一次索引', async () => {
   const calls = mockNetwork({ data: { value: 'memory' } });
