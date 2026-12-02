@@ -28,7 +28,8 @@ export interface VocabChatMessage {
 export function trimChatHistory(messages: VocabChatMessage[], maxRounds = 10): VocabChatMessage[] {
   const system = messages.filter((m) => m.role === 'system');
   const rest = messages.filter((m) => m.role !== 'system' && m.content.trim() !== '');
-  return [...system, ...rest.slice(-maxRounds * 2)];
+  const count = Math.max(0, Math.floor(maxRounds) * 2);
+  return [...system, ...(count === 0 ? [] : rest.slice(-count))];
 }
 
 /** 复用共享 SSE 通道（src/lib/ai.ts 不在本任务边界内，类型经窄化透传）。 */

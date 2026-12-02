@@ -40,6 +40,16 @@ test('AI历史保留system与最近10轮并过滤空消息且不修改原数组'
   assert(!trimmed.some((message) => !message.content.trim()));
 });
 
+test('零轮次与负数轮次仅保留system而不会带出历史', () => {
+  const messages = [
+    { role: 'system', content: '规则' },
+    { role: 'user', content: '旧问题' },
+    { role: 'assistant', content: '旧回答' },
+  ];
+  assert.deepEqual(trimChatHistory(messages, 0), [{ role: 'system', content: '规则' }]);
+  assert.deepEqual(trimChatHistory(messages, -2), [{ role: 'system', content: '规则' }]);
+});
+
 test('MyMemory成功时返回译文并累计本日字符', async () => {
   mockStorage();
   global.fetch = async (url) => {
