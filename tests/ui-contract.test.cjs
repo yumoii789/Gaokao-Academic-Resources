@@ -139,6 +139,12 @@ test('全站搜题加载、错误和结果数量具有状态语义', () => {
   assert(source.includes("aria-atomic={view === 'search' ? true : undefined}"));
 });
 
+test('后台模型删除按钮提供模型名与扩大命中区', () => {
+  const source = fs.readFileSync('src/app/admin/page.tsx', 'utf8');
+  assert(source.includes("aria-label={'删除模型 ' + model}"));
+  assert(source.includes('before:-inset-y-2'));
+});
+
 test('移动端能力查询与键盘视口契约保持有效', () => {
   const css = fs.readFileSync('src/app/globals.css', 'utf8');
   const layout = fs.readFileSync('src/app/layout.tsx', 'utf8');

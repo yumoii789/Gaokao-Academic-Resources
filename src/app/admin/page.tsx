@@ -312,7 +312,8 @@ export default function AdminPage() {
                       />
                       <span className="flex-1 truncate text-slate-700">{model}</span>
                       <button
-                        className="text-xs text-slate-400 hover:text-red-500"
+                        aria-label={'删除模型 ' + model}
+                        className="relative before:absolute before:-inset-y-2 before:-inset-x-1 before:content-[''] text-xs text-slate-400 hover:text-red-500"
                         onClick={event => { event.preventDefault(); handleRemoveModel(model); }}
                       >
                         删除
