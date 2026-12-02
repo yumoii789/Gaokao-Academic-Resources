@@ -165,6 +165,11 @@ test('闪卡支持方向键与首末跳转且避开输入控件', () => {
   assert(source.includes('target.isContentEditable'));
 });
 
+test('闪卡快捷键在导航区可被发现', () => {
+  const source = fs.readFileSync('src/components/vocab/Flashcards.tsx', 'utf8');
+  assert(source.includes('←/→ 切换 · Home/End 首末词 · Enter/Space 翻卡'));
+});
+
 test('移动端能力查询与键盘视口契约保持有效', () => {
   const css = fs.readFileSync('src/app/globals.css', 'utf8');
   const layout = fs.readFileSync('src/app/layout.tsx', 'utf8');

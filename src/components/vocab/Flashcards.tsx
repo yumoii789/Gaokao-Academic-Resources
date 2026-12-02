@@ -345,6 +345,7 @@ export default function Flashcards({ onBack }: { onBack: () => void }) {
                 className='px-6 py-2 rounded-full bg-amber-600 text-white hover:bg-amber-700 transition-all shadow-lg shadow-amber-200'
               >下一个</button>
             </div>
+            <p className='mt-4 text-center text-xs text-slate-400'>←/→ 切换 · Home/End 首末词 · Enter/Space 翻卡</p>
           </>
         ) : (
           <div className='glass-card rounded-3xl p-12 text-center mb-8'>
