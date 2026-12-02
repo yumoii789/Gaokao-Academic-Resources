@@ -5,7 +5,7 @@ import type { Paper, Question } from '@/types';
 import QuestionCard from './QuestionCard';
 import StructuredPaper from './StructuredPaper';
 import { encodePath, pdfMirrorCandidates, probeFirstMirror } from '@/lib/pdf-mirror';
-import { isSearchIndexPayload, loadSearchIndexWithCache } from '@/lib/search-index-cache';
+import { isSearchIndexPayload, loadSearchIndexWithCache, readCachedSearchIndex } from '@/lib/search-index-cache';
 
 function PdfMirrorFrame({ repository, path, title, onResolved }: {
   repository: string;
@@ -113,6 +113,7 @@ export default function QuestionBrowser({
   const deferredQuery = useDeferredValue(questionQuery);
   const [searchData, setSearchData] = useState<SearchIndex | null>(null);
   const [searchStatus, setSearchStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
+  const [searchStale, setSearchStale] = useState(false);
   const [searchAttempt, setSearchAttempt] = useState(0);
   const [focusQuestionId, setFocusQuestionId] = useState<string | null>(null);
 
@@ -140,6 +141,7 @@ export default function QuestionBrowser({
     let cancelled = false;
     const controller = new AbortController();
     setSearchStatus('loading');
+    setSearchStale(false);
     loadSearchIndexWithCache<SearchIndex>(controller.signal, undefined, isSearchIndexPayload)
       .then(data => {
         if (cancelled) return;
@@ -150,8 +152,16 @@ export default function QuestionBrowser({
         setSearchData(data);
         setSearchStatus('ready');
       })
-      .catch(() => {
-        if (!cancelled) setSearchStatus('error');
+      .catch(async () => {
+        const cached = await readCachedSearchIndex<SearchIndex>();
+        if (cancelled) return;
+        if (isSearchIndexPayload(cached)) {
+          setSearchData(cached);
+          setSearchStale(true);
+          setSearchStatus('ready');
+        } else {
+          setSearchStatus('error');
+        }
       });
     return () => {
       cancelled = true;
@@ -318,7 +328,20 @@ export default function QuestionBrowser({
                     : '筛选结果 (' + shown.length + ' / ' + questions.length + ')'}
             </h2>
             <div className='text-xs text-slate-400 font-mono shrink-0'>
-              {view === 'search' ? '全文索引' : view === 'paper' ? '完整试卷' : '逐题练习'}
+              {view === 'search' ? (searchStale ? '离线缓存' : '全文索引') : view === 'paper' ? '完整试卷' : '逐题练习'}
+              {view === 'search' && searchStale && (
+                <button
+                  type='button'
+                  onClick={() => {
+                    setSearchData(null);
+                    setSearchStale(false);
+                    setSearchAttempt(value => value + 1);
+                  }}
+                  className='ml-2 text-amber-700 underline underline-offset-2'
+                >
+                  重试在线索引
+                </button>
+              )}
             </div>
           </div>
 

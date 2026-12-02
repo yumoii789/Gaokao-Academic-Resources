@@ -183,6 +183,13 @@ test('闪卡快捷键提示通过aria-describedby关联卡片', () => {
   assert(source.includes("id='flashcard-keyboard-hint'"));
 });
 
+test('搜题支持离线缓存提示与在线重试', () => {
+  const source = fs.readFileSync('src/components/ui/QuestionBrowser.tsx', 'utf8');
+  assert(source.includes('readCachedSearchIndex'));
+  assert(source.includes('离线缓存'));
+  assert(source.includes('重试在线索引'));
+});
+
 test('移动端能力查询与键盘视口契约保持有效', () => {
   const css = fs.readFileSync('src/app/globals.css', 'utf8');
   const layout = fs.readFileSync('src/app/layout.tsx', 'utf8');

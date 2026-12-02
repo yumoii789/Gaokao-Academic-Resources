@@ -2,7 +2,7 @@ const { test, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const { loadTs } = require('../scripts/test/load-ts.cjs');
 const {
-  loadSearchIndexWithCache, clearSearchIndexMemoryCache, isSearchIndexPayload,
+  loadSearchIndexWithCache, readCachedSearchIndex, clearSearchIndexMemoryCache, isSearchIndexPayload,
   SEARCH_INDEX_URL, SEARCH_INDEX_VERSION_URL,
 } = loadTs('src/lib/search-index-cache.ts');
 
@@ -45,6 +45,15 @@ test('索引结构守卫拒绝不完整或错误字段', () => {
   assert.equal(isSearchIndexPayload({ papers: 'bad', items: [] }), false);
   assert.equal(isSearchIndexPayload({ papers: [], items: [['bad']] }), false);
   assert.equal(isSearchIndexPayload({ papers: [{ id: 1 }], items: [] }), false);
+});
+
+test('离线时可直接读取上次有效缓存且不发起网络请求', async () => {
+  const { store, storage } = memoryStorage();
+  store.set(SEARCH_INDEX_URL, new Response(JSON.stringify({ papers: [], items: [] })));
+  let called = false;
+  global.fetch = async () => { called = true; throw new Error('offline'); };
+  assert.deepEqual(await readCachedSearchIndex(storage), { papers: [], items: [] });
+  assert.equal(called, false);
 });
 
 test('无Cache API时重复加载只下载一次索引', async () => {

@@ -57,6 +57,17 @@ async function openCache(storage?: CacheStorage): Promise<Cache | null> {
   }
 }
 
+export async function readCachedSearchIndex<T>(storage?: CacheStorage): Promise<T | null> {
+  const cache = await openCache(storage);
+  if (!cache) return null;
+  try {
+    const cached = await cache.match(SEARCH_INDEX_URL);
+    return cached ? await cached.json() as T : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function loadSearchIndexWithCache<T>(signal?: AbortSignal, storage?: CacheStorage, validate?: (data: unknown) => boolean): Promise<T> {
   const version = await readVersion(signal);
   if (memoryVersion === version && memoryData !== null) return memoryData as T;
