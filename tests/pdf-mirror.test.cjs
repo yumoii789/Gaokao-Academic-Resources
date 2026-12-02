@@ -1,7 +1,9 @@
-const test = require('node:test');
+const { test, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const { loadTs } = require('../scripts/test/load-ts.cjs');
 const { pdfMirrorCandidates, probeFirstMirror } = loadTs('src/lib/pdf-mirror.ts');
+
+afterEach(() => { delete global.fetch; });
 
 function makeResponse(ok, content = '%PDF', contentType = 'application/pdf') {
   const bytes = new TextEncoder().encode(content);
@@ -76,4 +78,12 @@ test('HTTP 200的HTML错误页不会被当成PDF', async () => {
     : makeResponse(true, '%PDF', 'application/pdf');
   const winner = await probeFirstMirror(['https://bad.example', 'https://good.example']);
   assert.equal(winner, 'https://good.example');
+});
+
+test('真实HTTP流中只接受PDF魔数并拒绝HTML', () => {
+  const result = require('node:child_process').spawnSync(process.execPath, ['scripts/test/pdf-http-fixture.cjs'], {
+    cwd: process.cwd(), encoding: 'utf8', timeout: 15000,
+  });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert(result.stdout.includes('REAL_HTTP_PDF_TEST=PASS'));
 });
