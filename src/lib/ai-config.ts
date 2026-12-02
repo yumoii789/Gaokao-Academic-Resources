@@ -96,7 +96,8 @@ export function saveAiConfig(config: AiConfig): void {
 
 /** OpenAI 兼容 GET {baseUrl}/models，返回模型 id 列表。 */
 export async function fetchModelList(baseUrl: string, apiKey: string, signal?: AbortSignal): Promise<string[]> {
-  const root = baseUrl.replace(/\/+$/, '');
+  const root = normalizeBaseUrl(baseUrl).replace(/\/+$/, '');
+  if (!root) throw new Error('接口地址仅支持 HTTPS（localhost/127.0.0.1/::1 本机开发可用 HTTP）');
   const response = await fetch(root + '/models', {
     headers: apiKey ? { Authorization: 'Bearer ' + apiKey } : undefined,
     signal,

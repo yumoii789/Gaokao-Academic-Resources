@@ -2,7 +2,7 @@ const { test, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const { loadTs } = require('../scripts/test/load-ts.cjs');
 const {
-  DEFAULT_CONFIG, loadAiConfig, isUsableCustomProvider, localDay, getUsage, checkRateLimit, recordUsage,
+  DEFAULT_CONFIG, loadAiConfig, fetchModelList, isUsableCustomProvider, localDay, getUsage, checkRateLimit, recordUsage,
   saveAiConfig, trackVisit, getVisitStats, resetVisitStats,
 } = loadTs('src/lib/ai-config.ts');
 const { streamTutor } = loadTs('src/lib/ai.ts');
@@ -113,6 +113,27 @@ test('无效自定义服务不会抢占内置通道', async () => {
   assert.equal(text, 'ok');
   assert(calls.some((url) => url.includes('text.pollinations.ai/openai')));
   assert(!calls.some((url) => url.includes('api.example.com/chat/completions')));
+});
+
+test('模型列表请求在无效协议地址下零网络调用', async () => {
+  mockStorage();
+  let called = false;
+  global.fetch = async () => { called = true; throw new Error('should not fetch'); };
+  await assert.rejects(fetchModelList('http://api.example.com', 'secret'), /仅支持 HTTPS/);
+  assert.equal(called, false);
+});
+
+test('合法HTTPS模型列表请求保留路径与鉴权', async () => {
+  mockStorage();
+  const calls = [];
+  global.fetch = async (url, init) => {
+    calls.push({ url: String(url), init });
+    return { ok: true, json: async () => ({ data: [{ id: 'a' }, { id: 'b' }] }) };
+  };
+  const models = await fetchModelList('https://api.example.com/v1/', 'secret');
+  assert.deepEqual(models, ['a', 'b']);
+  assert.equal(calls[0].url, 'https://api.example.com/v1/models');
+  assert.equal(calls[0].init.headers.Authorization, 'Bearer secret');
 });
 
 test('合法BYOK配置使用自定义端点与Bearer鉴权', async () => {
