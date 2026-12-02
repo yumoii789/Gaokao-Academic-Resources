@@ -37,6 +37,18 @@ export const DEFAULT_CONFIG: AiConfig = {
   maxPerDay: 50,
 };
 
+function normalizeBaseUrl(value: unknown): string {
+  if (typeof value !== 'string' || !value.trim()) return '';
+  const raw = value.trim();
+  try {
+    const url = new URL(raw);
+    const local = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(url.hostname);
+    return url.protocol === 'https:' || (url.protocol === 'http:' && local) ? raw : '';
+  } catch {
+    return '';
+  }
+}
+
 function normalizeProvider(value: unknown): AiProviderConfig | null {
   if (typeof value !== 'object' || value === null) return null;
   const provider = value as Partial<AiProviderConfig>;
@@ -47,7 +59,7 @@ function normalizeProvider(value: unknown): AiProviderConfig | null {
   return {
     id: typeof provider.id === 'string' && provider.id.trim() ? provider.id : 'custom',
     name: typeof provider.name === 'string' && provider.name.trim() ? provider.name : '自定义服务',
-    baseUrl: typeof provider.baseUrl === 'string' ? provider.baseUrl.trim() : '',
+    baseUrl: normalizeBaseUrl(provider.baseUrl),
     apiKey: typeof provider.apiKey === 'string' ? provider.apiKey : '',
     models,
     selectedModel: models.includes(selected) ? selected : (models[0] ?? ''),

@@ -73,6 +73,21 @@ test('模型列表过滤重复无效项并回退选中模型', () => {
   assert.equal(config.maxPerDay, 10);
 });
 
+test('baseUrl仅允许HTTPS或本机HTTP以阻止密钥明文外发', () => {
+  const cases = [
+    ['http://api.example.com', ''],
+    ['javascript:alert(1)', ''],
+    ['not-a-url', ''],
+    ['https://api.example.com', 'https://api.example.com'],
+    ['http://localhost:8080', 'http://localhost:8080'],
+    ['http://127.0.0.1:8080', 'http://127.0.0.1:8080'],
+  ];
+  for (const [baseUrl, expected] of cases) {
+    mockStorage().set('xiaomo-ai-config-v1', JSON.stringify({ customProvider: { baseUrl, models: ['a'] } }));
+    assert.equal(loadAiConfig().customProvider.baseUrl, expected, baseUrl);
+  }
+});
+
 test('成功调用累加一次，跨日期旧计数自动归零', () => {
   mockStorage().set(USAGE_KEY, JSON.stringify({ date: '2000-01-01', count: 99 }));
   recordUsage();
