@@ -136,6 +136,19 @@ test('合法HTTPS模型列表请求保留路径与鉴权', async () => {
   assert.equal(calls[0].init.headers.Authorization, 'Bearer secret');
 });
 
+test('本机HTTP模型列表允许无鉴权开发调用', async () => {
+  mockStorage();
+  const calls = [];
+  global.fetch = async (url, init) => {
+    calls.push({ url: String(url), init });
+    return { ok: true, json: async () => ({ data: [{ id: 'local-model' }] }) };
+  };
+  const models = await fetchModelList('http://localhost:8080', '');
+  assert.deepEqual(models, ['local-model']);
+  assert.equal(calls[0].url, 'http://localhost:8080/models');
+  assert.equal(calls[0].init.headers, undefined);
+});
+
 test('合法BYOK配置使用自定义端点与Bearer鉴权', async () => {
   const storage = mockStorage();
   storage.set('xiaomo-ai-config-v1', JSON.stringify({
