@@ -177,6 +177,12 @@ test('闪卡位置变化具有完整可访问播报', () => {
   assert(source.includes("aria-label={'第 ' + (safeIndex + 1) + ' 词，共 ' + filtered.length + ' 词'}"));
 });
 
+test('闪卡快捷键提示通过aria-describedby关联卡片', () => {
+  const source = fs.readFileSync('src/components/vocab/Flashcards.tsx', 'utf8');
+  assert(source.includes("aria-describedby='flashcard-keyboard-hint'"));
+  assert(source.includes("id='flashcard-keyboard-hint'"));
+});
+
 test('移动端能力查询与键盘视口契约保持有效', () => {
   const css = fs.readFileSync('src/app/globals.css', 'utf8');
   const layout = fs.readFileSync('src/app/layout.tsx', 'utf8');

@@ -282,6 +282,7 @@ export default function Flashcards({ onBack }: { onBack: () => void }) {
               role='button'
               tabIndex={0}
               aria-pressed={isFlipped}
+              aria-describedby='flashcard-keyboard-hint'
               aria-label={'单词卡：' + currentWord.word + (isFlipped ? '，当前显示释义' : '，按回车查看释义')}
               className='relative h-96 w-full perspective-1000 cursor-pointer mb-10 rounded-3xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300'
               onClick={() => setIsFlipped(!isFlipped)}
@@ -352,7 +353,7 @@ export default function Flashcards({ onBack }: { onBack: () => void }) {
                 className='px-6 py-2 rounded-full bg-amber-600 text-white hover:bg-amber-700 transition-all shadow-lg shadow-amber-200'
               >下一个</button>
             </div>
-            <p className='mt-4 text-center text-xs text-slate-400'>←/→ 切换 · Home/End 首末词 · Enter/Space 翻卡</p>
+            <p id='flashcard-keyboard-hint' className='mt-4 text-center text-xs text-slate-400'>←/→ 切换 · Home/End 首末词 · Enter/Space 翻卡</p>
           </>
         ) : (
           <div className='glass-card rounded-3xl p-12 text-center mb-8'>
