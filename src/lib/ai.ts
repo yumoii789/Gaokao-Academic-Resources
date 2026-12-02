@@ -20,6 +20,19 @@ function resolveProvider(): AiProviderConfig {
   return isUsableCustomProvider(custom) ? custom : BUILTIN_PROVIDER;
 }
 
+function readSseDelta(line: string): string | null {
+  const trimmed = line.trim();
+  if (!trimmed.startsWith('data:')) return null;
+  const payload = trimmed.slice(5).trim();
+  if (payload === '[DONE]') return null;
+  try {
+    const delta = JSON.parse(payload)?.choices?.[0]?.delta?.content;
+    return typeof delta === 'string' && delta ? delta : null;
+  } catch {
+    return null;
+  }
+}
+
 async function chatStream(
   provider: AiProviderConfig,
   messages: TutorMessage[],
@@ -61,20 +74,17 @@ async function chatStream(
     const lines = buffer.split('\n');
     buffer = lines.pop() || '';
     for (const line of lines) {
-      const trimmed = line.trim();
-      if (!trimmed.startsWith('data:')) continue;
-      const payload = trimmed.slice(5).trim();
-      if (payload === '[DONE]') continue;
-      try {
-        const delta = JSON.parse(payload)?.choices?.[0]?.delta?.content;
-        if (typeof delta === 'string' && delta) {
-          text += delta;
-          onText(text);
-        }
-      } catch {
-        // 忽略不完整的 SSE JSON 片段。
+      const delta = readSseDelta(line);
+      if (delta) {
+        text += delta;
+        onText(text);
       }
     }
+  }
+  const trailingDelta = readSseDelta(buffer);
+  if (trailingDelta) {
+    text += trailingDelta;
+    onText(text);
   }
   if (!text) throw new Error('AI 未返回内容');
   return text;

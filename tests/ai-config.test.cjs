@@ -176,6 +176,30 @@ test('合法BYOK配置使用自定义端点与Bearer鉴权', async () => {
   assert(!calls[0].url.includes('pollinations.ai'));
 });
 
+test('SSE分块与无换行尾帧都能完整解析', async () => {
+  const storage = mockStorage();
+  storage.set('xiaomo-ai-config-v1', JSON.stringify({
+    customProvider: { baseUrl: 'https://api.example.com/v1', models: ['a'], selectedModel: 'a', apiKey: 'secret' },
+  }));
+  const chunks = [
+    'data: {"choices":[{"delta":{"content":"A"}}]}\n\n',
+    'data: {"choices":[{"delta":{"content":"B"}}]}',
+  ];
+  global.fetch = async () => {
+    let index = 0;
+    const reader = {
+      read: async () => index < chunks.length
+        ? { done: false, value: new TextEncoder().encode(chunks[index++]) }
+        : { done: true, value: undefined },
+    };
+    return { ok: true, body: { getReader: () => reader } };
+  };
+  const updates = [];
+  const text = await streamTutor([{ role: 'user', content: 'hello' }], value => updates.push(value), new AbortController().signal);
+  assert.equal(text, 'AB');
+  assert.deepEqual(updates, ['A', 'AB']);
+});
+
 test('成功调用累加一次，跨日期旧计数自动归零', () => {
   mockStorage().set(USAGE_KEY, JSON.stringify({ date: '2000-01-01', count: 99 }));
   recordUsage();
