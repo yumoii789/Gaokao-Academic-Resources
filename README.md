@@ -66,6 +66,8 @@ STATIC_EXPORT=1 npm run build
 - public/data/questions/：逐卷结构化题目 JSON。
 - public/data/figures/：题目图片。
 - public/data/search-index.json：按需加载的全站搜题索引。
+- public/data/search-index-version.json：索引内容的 SHA-256 版本文件。前端先校验版本，再优先复用内存或 Cache Storage；版本变化才重新下载大索引，缓存不可用时自动回退网络。
+- 索引更新后运行 `node scripts/search/write-search-version.mjs` 同步版本文件；CI 会用 `--check` 防止索引与版本不一致。
 - data/vocab/ 与 public/data/vocab/：词书清单、索引、分片、语法题库、LICENSE 与 NOTICE。
 - data/mock_data.json：早期种子及离线兜底数据，**不是当前完整题库**。
 - src/types.ts：题目与试卷类型定义。

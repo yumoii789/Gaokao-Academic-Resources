@@ -1,0 +1,71 @@
+export const SEARCH_INDEX_URL = '/Gaokao-Academic-Resources/data/search-index.json';
+export const SEARCH_INDEX_VERSION_URL = '/Gaokao-Academic-Resources/data/search-index-version.json';
+export const SEARCH_INDEX_CACHE_NAME = 'gaokao-search-index-v1';
+const VERSION_HEADER = 'x-search-index-version';
+
+type VersionManifest = { schemaVersion: number; sha256: string; bytes: number };
+let memoryVersion: string | null = null;
+let memoryData: unknown = null;
+
+export function clearSearchIndexMemoryCache(): void {
+  memoryVersion = null;
+  memoryData = null;
+}
+
+async function fetchJson<T>(url: string, signal?: AbortSignal, cache?: RequestCache): Promise<T> {
+  const response = await fetch(url, { signal, cache });
+  if (!response.ok) throw new Error('索引请求失败（HTTP ' + response.status + '）');
+  return response.json() as Promise<T>;
+}
+
+async function readVersion(signal?: AbortSignal): Promise<string> {
+  const data = await fetchJson<Partial<VersionManifest>>(SEARCH_INDEX_VERSION_URL, signal, 'no-store');
+  if (data.schemaVersion !== 1 || typeof data.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(data.sha256)) {
+    throw new Error('索引版本文件格式无效');
+  }
+  return data.sha256;
+}
+
+async function openCache(storage?: CacheStorage): Promise<Cache | null> {
+  const target = storage ?? (typeof caches !== 'undefined' ? caches : null);
+  if (!target) return null;
+  try {
+    return await target.open(SEARCH_INDEX_CACHE_NAME);
+  } catch {
+    return null;
+  }
+}
+
+export async function loadSearchIndexWithCache<T>(signal?: AbortSignal, storage?: CacheStorage): Promise<T> {
+  const version = await readVersion(signal);
+  if (memoryVersion === version && memoryData !== null) return memoryData as T;
+  const cache = await openCache(storage);
+  if (cache) {
+    try {
+      const cached = await cache.match(SEARCH_INDEX_URL);
+      if (cached && cached.headers.get(VERSION_HEADER) === version) {
+        const data = await cached.json() as T;
+        memoryVersion = version;
+        memoryData = data;
+        return data;
+      }
+      if (cached) await cache.delete(SEARCH_INDEX_URL);
+    } catch {
+      // Cache API 失败时继续走网络，不能阻断搜题。
+    }
+  }
+  const data = await fetchJson<T>(SEARCH_INDEX_URL, signal);
+  memoryVersion = version;
+  memoryData = data;
+  if (cache) {
+    try {
+      await cache.put(SEARCH_INDEX_URL, new Response(JSON.stringify(data), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json', 'X-Search-Index-Version': version },
+      }));
+    } catch {
+      // 存储空间不足等错误不影响本次搜索结果。
+    }
+  }
+  return data;
+}

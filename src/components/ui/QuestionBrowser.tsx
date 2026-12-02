@@ -5,6 +5,7 @@ import type { Paper, Question } from '@/types';
 import QuestionCard from './QuestionCard';
 import StructuredPaper from './StructuredPaper';
 import { encodePath, pdfMirrorCandidates, probeFirstMirror } from '@/lib/pdf-mirror';
+import { loadSearchIndexWithCache } from '@/lib/search-index-cache';
 
 function PdfMirrorFrame({ repository, path, title, onResolved }: {
   repository: string;
@@ -139,11 +140,7 @@ export default function QuestionBrowser({
     let cancelled = false;
     const controller = new AbortController();
     setSearchStatus('loading');
-    fetch('/Gaokao-Academic-Resources/data/search-index.json', { signal: controller.signal })
-      .then(response => {
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        return response.json();
-      })
+    loadSearchIndexWithCache<SearchIndex>(controller.signal)
       .then(data => {
         if (cancelled) return;
         setSearchData(data);
@@ -156,7 +153,7 @@ export default function QuestionBrowser({
       cancelled = true;
       controller.abort();
     };
-    // 只随检索条件开关变化，继续输入不会重复下载大索引。
+    // 只随检索条件开关变化，版本文件不变时优先复用缓存，继续输入不会重复下载大索引。
   }, [searchEnabled, searchData, searchAttempt]);
 
   const searchResults = useMemo(() => {

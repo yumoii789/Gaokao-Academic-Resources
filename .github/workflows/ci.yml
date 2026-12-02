@@ -33,6 +33,9 @@ jobs:
       - name: Run unit tests
         run: npm run test:unit
 
+      - name: Validate search index version
+        run: node scripts/search/write-search-version.mjs --check
+
       - name: Validate vocabulary and grammar data
         run: |
           node scripts/vocab/validate-vocab.mjs
